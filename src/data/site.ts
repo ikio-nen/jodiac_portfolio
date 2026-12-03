@@ -201,6 +201,44 @@ export const STATS = [
   { label: "Years of experience", value: "03+" },
 ];
 
+export type StoryMilestone = {
+  year: string;
+  tag: string;
+  title: string;
+  text: string;
+  image?: string;
+};
+
+export const STORY_TIMELINE: StoryMilestone[] = [
+  {
+    year: "2022",
+    tag: "Chapter 01",
+    title: "Started in Kolkata",
+    text: "Founded Jodiac in Hooghly–Chinsurah with a simple rule: design that feels editorial and ships without bloat.",
+  },
+  {
+    year: "2023",
+    tag: "Chapter 02",
+    title: "Product UI & Design Systems",
+    text: "Moved into complex product architecture — turning forty screens of analytics for Bold Reports into a shippable token system.",
+    image: "/work/bold-reports.jpg",
+  },
+  {
+    year: "2024",
+    tag: "Chapter 03",
+    title: "Culture & Launch Campaigns",
+    text: "Built type-led identities and launch campaigns for Urban Culture and The Flamingo across print, social, and web.",
+    image: "/work/urban-culture.jpg",
+  },
+  {
+    year: "2025",
+    tag: "Chapter 04",
+    title: "Full-Stack Drops & Apps",
+    text: "Shipped the live streetwear storefront for Vibe On Top and a 37-screen booking journey for Mess.",
+    image: "/work/vot-site.jpg",
+  },
+];
+
 export const PROCESS = [
   {
     step: "01",

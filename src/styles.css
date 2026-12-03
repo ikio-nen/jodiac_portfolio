@@ -822,6 +822,26 @@ section[id] {
   --cs-fg: var(--text);
   --cs-accent: var(--yellow);
   --cs-on-accent: var(--ink);
+  cursor: grab;
+}
+
+.work-showcase .cs_wrap:active {
+  cursor: grabbing;
+}
+
+.work-showcase .cs_stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 11, 11, 0.45) 0%,
+    rgba(11, 11, 11, 0) 28%,
+    rgba(11, 11, 11, 0.18) 62%,
+    rgba(11, 11, 11, 0.82) 100%
+  );
 }
 
 .work-reel {
@@ -1401,6 +1421,177 @@ section[id] {
 
 .process {
   margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+
+/* ---------- timeline story ---------- */
+
+.story {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  border-top: 1px solid var(--paper-line);
+  padding-top: clamp(2rem, 4vw, 3.2rem);
+}
+
+.timeline {
+  position: relative;
+  margin-top: clamp(1.6rem, 3vw, 2.4rem);
+  padding-left: clamp(1.6rem, 3.5vw, 2.8rem);
+}
+
+.timeline__rail {
+  position: absolute;
+  left: 7px;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  background: var(--paper-line);
+  border-radius: 999px;
+}
+
+.timeline__fill {
+  position: absolute;
+  inset: 0;
+  background: #a98c00;
+  transform-origin: top center;
+  border-radius: 999px;
+  will-change: transform;
+}
+
+.timeline__bead {
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 4px rgba(255, 212, 0, 0.25);
+  pointer-events: none;
+}
+
+.timeline__list {
+  display: grid;
+  gap: clamp(1.4rem, 3vw, 2.4rem);
+}
+
+.timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) minmax(0, 1fr);
+  gap: clamp(0.8rem, 2.5vw, 2.2rem);
+  align-items: start;
+  opacity: 0.42;
+  transform: translateY(14px);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.timeline__item.is-lit {
+  opacity: 1;
+  transform: none;
+}
+
+.timeline__node {
+  position: absolute;
+  left: calc(-1 * clamp(1.6rem, 3.5vw, 2.8rem) + 2px);
+  top: 0.65rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--paper-line);
+  transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.35s ease;
+}
+
+.timeline__item.is-lit .timeline__node {
+  background: var(--yellow);
+  border-color: var(--ink);
+  transform: scale(1.15);
+}
+
+.timeline__meta {
+  display: grid;
+  gap: 0.2rem;
+  padding-top: 0.2rem;
+}
+
+.timeline__year {
+  font-family: var(--font-num);
+  font-size: clamp(2.1rem, 3.6vw, 3rem);
+  line-height: 0.95;
+  color: var(--ink);
+}
+
+.timeline__tag {
+  color: #8a7200;
+  font-size: 0.66rem;
+}
+
+.timeline__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: center;
+  padding: clamp(1.1rem, 2.2vw, 1.6rem);
+  border: 1px solid var(--paper-line);
+  border-radius: 14px;
+  background: var(--paper);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.timeline__item.is-lit .timeline__card {
+  border-color: rgba(11, 11, 11, 0.28);
+  box-shadow: 0 14px 30px -24px rgba(11, 11, 11, 0.35);
+}
+
+.timeline__title {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.02;
+  color: var(--ink);
+}
+
+.timeline__text {
+  margin-top: 0.5rem;
+  font-size: 0.98rem;
+  color: rgba(11, 11, 11, 0.72);
+  max-width: 54ch;
+}
+
+.timeline__media {
+  width: clamp(120px, 16vw, 190px);
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--paper-line);
+  background: #141414;
+}
+
+.timeline__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 780px) {
+  .timeline__item {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .timeline__meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+  }
+
+  .timeline__card {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline__media {
+    width: 100%;
+    max-width: 280px;
+  }
 }
 
 /* Animated divider (Annnimate elastic divider) sitting between sections. */

@@ -29,7 +29,7 @@ const TITLE_OUT_DUR = 0.55;
 const TITLE_IN_DUR = 0.95;
 const LABEL_DUR = 0.5;
 const DIGIT_DUR = 0.7;
-const SWIPE_THRESHOLD_RATIO = 0.15;
+const SWIPE_THRESHOLD_PX = 44;
 const ARROW_HOVER_DUR = 0.35;
 const ARROW_PRESS_DUR = 0.15;
 const AUTO_RESUME_DELAY = 4;
@@ -139,7 +139,7 @@ function setIndexDisplay(el, valueString, total) {
   el.innerHTML = '';
   valueString.split('').forEach((ch) => {
     const col = buildDigitColumn(ch);
-    gsap.set(col._roller, { y: -col._digit + 'em' });
+    gsap.set(col._roller, { yPercent: -col._digit * 10 });
     el.appendChild(col);
   });
   const divider = document.createElement('span');
@@ -160,7 +160,7 @@ function rollIndex(el, value) {
     const target = parseInt(d, 10);
     col._digit = target;
     gsap.to(col._roller, {
-      y: -target + 'em',
+      yPercent: -target * 10,
       duration: DIGIT_DUR,
       ease: 'expo.inOut',
       force3D: true,
@@ -599,18 +599,33 @@ export default function CurtainSlider({
     dragActiveRef.current = true;
     dragStartRef.current = e.clientX;
     dragAxisSizeRef.current = stageRef.current ? stageRef.current.clientWidth : 1;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
   }, [drag]);
 
-  const handlePointerUp = useCallback((e) => {
+  const handlePointerMove = useCallback((e) => {
+    if (!dragActiveRef.current || !stageRef.current) return;
+    const delta = e.clientX - dragStartRef.current;
+    const offset = Math.max(-36, Math.min(36, delta * 0.14));
+    gsap.set(stageRef.current, { x: offset });
+  }, []);
+
+  const finishDrag = useCallback((e, cancelled = false) => {
     if (!dragActiveRef.current) return;
     dragActiveRef.current = false;
-    const pos = e.clientX;
-    const delta = pos - dragStartRef.current;
-    const threshold = dragAxisSizeRef.current * SWIPE_THRESHOLD_RATIO;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+    if (stageRef.current) {
+      gsap.to(stageRef.current, { x: 0, duration: 0.35, ease: 'power3.out', overwrite: 'auto' });
+    }
+    if (cancelled) return;
+    const delta = e.clientX - dragStartRef.current;
+    const threshold = Math.min(SWIPE_THRESHOLD_PX, dragAxisSizeRef.current * 0.08);
     if (Math.abs(delta) < threshold) return;
     if (delta < 0) next(); else prev();
     armAutoResume();
   }, [next, prev, armAutoResume]);
+
+  const handlePointerUp = useCallback((e) => finishDrag(e, false), [finishDrag]);
+  const handlePointerCancel = useCallback((e) => finishDrag(e, true), [finishDrag]);
 
   // resize: strip edges are integer-snapped pixels - re-derive on every resize
   useEffect(() => {
@@ -645,7 +660,9 @@ export default function CurtainSlider({
       data-anm-curtain-slider
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
       onMouseEnter={stopAuto}
       onMouseLeave={startAuto}
       onFocus={stopAuto}

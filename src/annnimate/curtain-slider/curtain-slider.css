@@ -37,7 +37,14 @@
   letter-spacing: -0.02em;
   -webkit-font-smoothing: antialiased;
   touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   outline: none;
+}
+
+.cs_wrap img {
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 .cs_slides {
@@ -189,10 +196,9 @@
 .cs_digit_wrap {
   position: relative;
   display: inline-block;
-  overflow-x: visible;
-  overflow-y: hidden;
+  overflow: hidden;
   height: 1em;
-  width: 0.62em;
+  width: 0.72em;
   vertical-align: top;
 }
 

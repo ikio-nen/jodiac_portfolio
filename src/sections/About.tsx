@@ -1,6 +1,7 @@
 import CountUp from "../components/CountUp";
 import Reveal from "../components/Reveal";
-import { PROCESS, STATS } from "../data/site";
+import Timeline from "../components/Timeline";
+import { PROCESS, STATS, STORY_TIMELINE } from "../data/site";
 
 export default function About() {
   return (
@@ -38,6 +39,13 @@ export default function About() {
             ))}
           </div>
         </Reveal>
+
+        <div className="story">
+          <Reveal>
+            <p className="mono kicker">✦ Our story</p>
+          </Reveal>
+          <Timeline items={STORY_TIMELINE} />
+        </div>
 
         <div className="process">
           <Reveal>
