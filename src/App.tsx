@@ -1,5 +1,6 @@
 import { Suspense, lazy, type ComponentType } from "react";
 import Cursor from "./components/Cursor";
+import EmailToast from "./components/EmailToast";
 import Nav from "./components/Nav";
 import About from "./sections/About";
 import BookGig from "./sections/BookGig";
@@ -35,6 +36,7 @@ export default function App() {
         Skip to content
       </a>
       <Cursor />
+      <EmailToast />
       <Nav />
       <main id="main">
         <Hero />

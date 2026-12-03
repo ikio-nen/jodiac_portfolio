@@ -49,7 +49,14 @@ export default function Footer() {
                 <span className="btn btn--circle" aria-hidden="true">↗</span>
               </span>
             </a>
-            <a className="cta-card" href="#book" data-cursor="Send inquiry">
+            <a
+              className="cta-card"
+              href="#book"
+              data-cursor="Send inquiry"
+              onClick={() => {
+                window.setTimeout(() => document.getElementById("field-name")?.focus(), 450);
+              }}
+            >
               <span>Or discuss through a Gig?</span>
               <span className="cta-card__row">
                 <span className="btn btn--yellow btn--sm">Send inquiry</span>
