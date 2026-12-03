@@ -1,0 +1,291 @@
+/* ------------------------------------------------------------
+   Animation lab — a demo wall for the Annnimate starter pack.
+   The pack components bring their own layout and palette; this
+   file only frames them so each one can be judged on its own.
+   ------------------------------------------------------------ */
+
+.lab {
+  background: var(--ink);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.lab__bar {
+  position: sticky;
+  top: 0;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem clamp(1.1rem, 4vw, 3.5rem);
+  background: rgba(11, 11, 11, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--ink-line);
+}
+
+.lab__bar-logo img {
+  height: 26px;
+  width: auto;
+}
+
+.lab__bar-links {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.lab__bar-links a:hover {
+  color: var(--yellow);
+}
+
+.lab__hero {
+  padding-block: clamp(3.5rem, 7vw, 6rem) clamp(2rem, 4vw, 3rem);
+}
+
+.lab__title {
+  font-size: clamp(2.6rem, 7vw, 6rem);
+  line-height: 0.98;
+  margin-top: 0.5rem;
+}
+
+.lab__lede {
+  margin-top: 1.2rem;
+  max-width: 58ch;
+  color: rgba(244, 242, 234, 0.72);
+}
+
+.lab__index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+.lab__index a {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(244, 242, 234, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 0.42rem 0.8rem;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.lab__index a:hover {
+  color: var(--ink);
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+
+.lab__section {
+  padding: clamp(2.4rem, 5vw, 4rem) 0;
+  border-top: 1px solid var(--ink-line);
+  scroll-margin-top: 72px;
+}
+
+.lab__head {
+  display: grid;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr);
+  gap: clamp(0.8rem, 3vw, 2.5rem);
+  align-items: baseline;
+  margin-bottom: clamp(1.2rem, 2.6vw, 2rem);
+}
+
+.lab__num {
+  color: var(--yellow);
+}
+
+.lab__name {
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+
+.lab__note {
+  margin-top: 0.4rem;
+  color: rgba(244, 242, 234, 0.6);
+  font-size: 0.92rem;
+  max-width: 62ch;
+}
+
+.lab__stage {
+  position: relative;
+  margin-inline: clamp(1.1rem, 4vw, 3.5rem);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lab__pad {
+  padding: clamp(1.4rem, 3vw, 2.6rem);
+  background: #121212;
+  color: #f4f2ea;
+}
+
+.lab__pad--tall {
+  min-height: 420px;
+}
+
+.lab__divider-block {
+  display: grid;
+  gap: 0.35rem;
+  padding-bottom: 1.8rem;
+  color: #f4f2ea;
+}
+
+.lab__divider-block .mono {
+  color: var(--yellow);
+}
+
+.lab__floating-hero {
+  position: absolute;
+  inset: 74px 0 0;
+  display: grid;
+  place-content: center;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  text-align: center;
+  background: linear-gradient(180deg, #171717, #0d0d0d);
+}
+
+.lab__floating-hero .mono {
+  color: rgba(244, 242, 234, 0.55);
+}
+
+.lab__floating-hero h3 {
+  font-size: clamp(1.5rem, 3vw, 2.4rem);
+  line-height: 1.02;
+  max-width: 18ch;
+  margin: 0 auto;
+}
+
+/* Accordion demo rows */
+.acc_lab_trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2vw, 1.5rem);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.acc_lab_icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--yellow);
+}
+
+.acc_lab_content {
+  overflow: hidden;
+}
+
+.acc_lab_content p {
+  padding: 0.9rem 0 1.2rem;
+  max-width: 64ch;
+  color: rgba(244, 242, 234, 0.68);
+}
+
+/* Wrappers that constrain components which normally take the viewport. */
+.lab__stage--tall {
+  min-height: 480px;
+}
+
+.lab__stage--trap {
+  position: relative;
+  height: 520px;
+  transform: translateZ(0);
+  overflow: hidden;
+}
+
+.lab__stage--trap-short {
+  position: relative;
+  height: 300px;
+  transform: translateZ(0);
+  overflow: hidden;
+}
+
+/* Full-bleed demos read better without the rounded frame. Their pack
+   components pin with position: sticky, so the stage must not clip — an
+   overflow container becomes their scrollport and stops them pinning. */
+.lab__section--bleed .lab__stage {
+  border-radius: 0;
+  border-inline: 0;
+  margin-inline: 0;
+  overflow: visible;
+}
+
+/* Components whose type is ink-on-paper need a paper stage. */
+.lab__pad--paper {
+  background: #f2f2ef;
+  color: #141314;
+}
+
+/* A stage for components that size themselves to the viewport. */
+.lab__stage--full {
+  position: relative;
+}
+
+/* The pack pins this one to the viewport; keep it inside its demo instead. */
+#floating-navbar .fnb_wrap {
+  position: absolute;
+}
+
+/* Sticky demos in framed (non-bleed) stages need the page as scrollport. */
+#echo-headline .lab__stage,
+#rotating-words .lab__stage,
+#hover-index .lab__stage {
+  overflow: visible;
+}
+
+/* These components are written as full-page sections. In the lab they are
+   panels, so they size to their own content instead of a blank viewport. */
+#text-reveal .text_reveal_wrap {
+  min-height: 0;
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+#dual-scramble .dual_scramble_wrap {
+  min-height: 0;
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+}
+
+#split-flap-board .sfb_wrap {
+  min-height: 0;
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+#feature-dialog .fdg_stage {
+  min-height: 0;
+  padding-block: clamp(2rem, 4vw, 3rem);
+}
+
+
+.lab__foot {
+  padding-block: clamp(3rem, 6vw, 5rem);
+  border-top: 1px solid var(--ink-line);
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+@media (max-width: 880px) {
+  .lab__head {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}
