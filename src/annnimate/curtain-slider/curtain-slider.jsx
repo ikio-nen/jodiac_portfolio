@@ -1,4 +1,3 @@
-// Demo images are from Arqe (arqe.ai). They are placeholders: swap them for your own before going live. Using them in your own product needs your own Arqe plan.
 'use client';
 
 import { useRef, useCallback, useEffect } from 'react';
@@ -18,10 +17,6 @@ if (typeof window !== 'undefined') {
 }
 
 const STRIP_DUR_RATIO = 0.62;
-// Dimming runs on per-strip black shade overlays tweening OPACITY, never
-// on filter: brightness() - animated filters repaint every frame and
-// churn compositor layers (flashing-rectangle flicker at fullscreen
-// retina + high refresh). Opacity composites on the GPU.
 const INCOMING_SHADE = 0.18;
 const OUT_SHADE = 0.3;
 const ZOOM_FROM = 1.3;
@@ -81,8 +76,6 @@ function buildCharLine(text, lineClass, charClass) {
   text.split('').forEach((ch) => {
     const span = document.createElement('span');
     span.className = charClass;
-    // inline-block char spans collapse a plain space to zero width -
-    // swap word gaps for a non-breaking space so they keep their width
     span.textContent = ch === ' ' ? '\xA0' : ch;
     line.appendChild(span);
   });
@@ -95,11 +88,6 @@ function splitChars(el, text, lineClass, charClass) {
   el.appendChild(line);
   return Array.from(line.querySelectorAll('.' + charClass));
 }
-
-// Swap masked char content without clearing the element: the outgoing
-// line is lifted onto an absolute overlay (its own mask keeps clipping)
-// and removed only when its exit tween completes, so both the out and
-// the in animation always run to the end.
 function swapChars(el, newText, lineClass, charClass, outVars, inVars) {
   const oldLine = el.querySelector('.' + lineClass + ':not(.cs_line_out)');
   if (oldLine) {
@@ -112,8 +100,6 @@ function swapChars(el, newText, lineClass, charClass, outVars, inVars) {
   const line = buildCharLine(newText, lineClass, charClass);
   el.appendChild(line);
   const chars = Array.from(line.querySelectorAll('.' + charClass));
-  // Park FIRST via set: a delayed fromTo does NOT immediateRender, so the
-  // incoming line would sit visible at rest during the delay and "jump".
   gsap.set(chars, inVars.from);
   gsap.to(chars, inVars.to);
   return chars;
@@ -168,16 +154,6 @@ function rollIndex(el, value) {
     });
   });
 }
-
-// Each layer is built from COLUMNS strips: an overflow-hidden mask with a
-// stage-congruent inner (the inner is exactly the stage rect, offset so
-// the strips reassemble the full cover-fit photo). Strip edges are
-// integer-snapped pixels, and every strip except the last OVERLAPS its
-// right neighbor by 1px: under a fractional effective scale (preview
-// scale-to-fit, browser zoom, odd dpr) exactly-tiled edges antialias
-// against the stage and leak hairline seams between columns. The inner is
-// stage-congruent, so the overlapped pixel renders identical image
-// content - invisible, but the seam can never open.
 function layoutStrips(stage, layerParts, columns) {
   const w = stage.clientWidth || 1;
   const edges = [];
@@ -198,9 +174,6 @@ function layoutStrips(stage, layerParts, columns) {
 function setLayerVisible(layer, visible) {
   layer.style.visibility = visible ? '' : 'hidden';
 }
-
-// A clip edge is antialiased even at inset(0) and leaks a hairline of
-// the layer beneath - settled strips must carry NO clip at all.
 function clearStripClips(parts) {
   for (let s = 0; s < parts.strips.length; s++) {
     parts.strips[s].style.clipPath = 'none';
@@ -291,17 +264,12 @@ export default function CurtainSlider({
     clearTimeout(resumeTimerRef.current);
     resumeTimerRef.current = setTimeout(startAuto, AUTO_RESUME_DELAY * 1000);
   }, [auto, stopAuto, startAuto]);
-
-  // direction: 1 = next, -1 = prev
   const goTo = useCallback((newIndex, direction) => {
     const refs = refsRef.current;
     if (!refs || newIndex === currentIndexRef.current) return;
     const now = performance.now();
     if (now - lastGoToRef.current < 150) return;
     lastGoToRef.current = now;
-
-    // Reversing onto the slide that is mid-demotion: snap the in-flight
-    // transition to done first so re-clipping it never flashes the stage.
     if (inFlightRef.current && newIndex === inFlightRef.current.outIndex) {
       inFlightRef.current.tl.progress(1);
       inFlightRef.current = null;
@@ -316,46 +284,24 @@ export default function CurtainSlider({
       onComplete: () => { if (inFlightRef.current && inFlightRef.current.tl === tl) inFlightRef.current = null; },
     });
     inFlightRef.current = { tl, outIndex };
-
-    // --- background layers: the OUTGOING slide's columns exit through
-    // their strip masks with a travel-signed stagger (the curtain), while
-    // the incoming slide sits whole beneath, zoom-settling + brightening.
     const outLayer = refs.layers[outIndex];
     const inLayer = refs.layers[newIndex];
     const outParts = refs.layerParts[outIndex];
     const inParts = refs.layerParts[newIndex];
-
-    // outgoing rides ON TOP of the incoming; monotonically increasing
-    // pairs keep the newest transition's stack order under spam
     zTopRef.current += 2;
     outLayer.style.zIndex = String(images.length + zTopRef.current + 1);
     inLayer.style.zIndex = String(images.length + zTopRef.current);
     setLayerVisible(outLayer, true);
     setLayerVisible(inLayer, true);
-
-    // an interrupted exit can leave partial clips on the layer that is now
-    // incoming - clear them before it shows whole beneath the curtain
     gsap.killTweensOf(inParts.strips);
     gsap.killTweensOf(inLayer);
     gsap.killTweensOf(inParts.shades);
     clearStripClips(inParts);
-    // Zoom the LAYER, not the 12 imgs inside it: scaling twelve
-    // stage-sized dpr2 textures per frame forces compositor re-rasters
-    // (checkerboard-rectangle flicker on 120Hz retina); one layer
-    // transform is compositor-cheap and visually identical while the
-    // incoming plate is unclipped.
     gsap.set(inLayer, { scale: ZOOM_FROM, transformOrigin: '50% 50%', force3D: true });
     gsap.set(inParts.shades, { opacity: INCOMING_SHADE });
 
     const stripDur = duration * STRIP_DUR_RATIO;
     const stripStagger = (duration - stripDur) / Math.max(1, clampedColumns - 1);
-
-    // The curtain: every outgoing column stays in place while its clip
-    // edge wipes sideways, staggered across the row. The wipe side and
-    // the stagger both follow travel: next wipes + staggers left -> right,
-    // prev right -> left. Only the inset SIDE is a static template - the
-    // tween drives the single --csc var (never tween inset strings - they
-    // collapse and freeze).
     gsap.killTweensOf(outParts.strips);
     for (let s = 0; s < outParts.strips.length; s++) {
       outParts.strips[s].style.clipPath = direction > 0
@@ -363,11 +309,6 @@ export default function CurtainSlider({
         : 'inset(0% var(--csc, 0%) 0% 0%)';
     }
     gsap.set(outParts.strips, { '--csc': '0%' });
-    // target overshoots 100%: the drift ease spends its long tail on the
-    // last ~1% of distance, which parks a 1px antialiased sliver at the
-    // column edge until the tween ends (it reads as a flicker). Crossing
-    // the visually-empty point at 100% mid-ease kills the sliver while
-    // the tail plays out invisibly (an inset past 100% renders nothing).
     tl.to(outParts.strips, {
       '--csc': '105%',
       duration: stripDur,
@@ -384,7 +325,6 @@ export default function CurtainSlider({
       overwrite: 'auto',
     }, 0);
 
-    // incoming settles underneath for the full transition length
     tl.to(inLayer, {
       scale: 1,
       duration: duration * 1.05,
@@ -398,9 +338,6 @@ export default function CurtainSlider({
     }, 0);
 
     tl.call(() => {
-      // Only the newest transition may settle the stage: under spam, an
-      // older tl completing late would otherwise restack layers a newer
-      // transition is actively using.
       if (seq !== goToSeqRef.current) return;
       refs.layers.forEach((layer, i) => {
         const parts = refs.layerParts[i];
@@ -414,9 +351,6 @@ export default function CurtainSlider({
         layer.style.zIndex = i === newIndex ? String(images.length) : String(i);
       });
     }, null, duration);
-
-    // --- texts: outgoing chars keep animating on an overlay line while the
-    // incoming line staggers in - both always complete. ---
     swapChars(refs.titleEl, slide.title || '', 'cs_title_line', 'cs_title_char', {
       yPercent: direction > 0 ? -120 : 120,
       y: 0,
@@ -466,9 +400,6 @@ export default function CurtainSlider({
     const i = (currentIndexRef.current - 1 + images.length) % images.length;
     goTo(i, -1);
   }, [images.length, goTo]);
-
-  // next/prev are re-created per render (deps change with duration/ease/etc);
-  // interval/keyboard handlers need a stable call-through to the latest fns.
   const nextRef = useRef(next);
   const prevRef = useRef(prev);
   nextRef.current = next;
@@ -564,7 +495,6 @@ export default function CurtainSlider({
       });
       if (progressFillRef.current) gsap.killTweensOf(progressFillRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, { scope: containerRef, dependencies: [images, clampedColumns, disable] });
 
   const handlePrevClick = contextSafe(() => { prev(); armAutoResume(); });
@@ -627,7 +557,6 @@ export default function CurtainSlider({
   const handlePointerUp = useCallback((e) => finishDrag(e, false), [finishDrag]);
   const handlePointerCancel = useCallback((e) => finishDrag(e, true), [finishDrag]);
 
-  // resize: strip edges are integer-snapped pixels - re-derive on every resize
   useEffect(() => {
     let resizeTimer = null;
     function handleResize() {
@@ -669,9 +598,6 @@ export default function CurtainSlider({
       onBlur={startAuto}
     >
       <div className="cs_stage" ref={stageRef} data-anm-cs-stage>
-        {/* Layer stack, scrim built imperatively above (cover-fit column
-            strips reassembled from live img sources); text/UI chrome below
-            is declarative so refs stay stable across re-renders. */}
       </div>
 
       <div className="cs_label" ref={labelElRef} />

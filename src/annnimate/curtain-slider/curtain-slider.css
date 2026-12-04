@@ -1,11 +1,3 @@
-/* Curtain Slider - full-bleed drop-in image slider. Advancing runs a
-   direction-aware clip-path curtain wipe on the incoming layer paired with a
-   slide-in, while the outgoing layer counter-drifts and darkens. No Webflow -
-   CSS variables + @font-face allowed. */
-
-
-
-
 
 .cs_wrap {
   --cs-bg: #121212;
