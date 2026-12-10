@@ -1,14 +1,19 @@
 import { useState, type FormEvent } from "react";
+import Decor from "../components/Decor";
 import Modal from "../components/Modal";
 import { STUDIO } from "../data/site";
 import { subscribeToNewsletter } from "../lib/leads";
+import { useGlassPhysics } from "../lib/useGlassPhysics";
 
 type SubscribeState = { status: "idle" | "sending" | "done" | "error"; message: string };
 
 export default function Footer() {
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [email, setEmail] = useState("");
+  const [trap, setTrap] = useState("");
   const [subscribe, setSubscribe] = useState<SubscribeState>({ status: "idle", message: "" });
+  const emailCardGlass = useGlassPhysics<HTMLAnchorElement>({ maxTilt: 5, lift: -4, hoverScale: 1.015 });
+  const gigCardGlass = useGlassPhysics<HTMLAnchorElement>({ maxTilt: 5, lift: -4, hoverScale: 1.015 });
 
   const onSubscribe = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -17,7 +22,7 @@ export default function Footer() {
       return;
     }
     setSubscribe({ status: "sending", message: "" });
-    const result = await subscribeToNewsletter(email);
+    const result = await subscribeToNewsletter(email, trap);
     if (result.ok) {
       setSubscribe({ status: "done", message: "You're on the list. Talk soon ✦" });
       setEmail("");
@@ -33,6 +38,7 @@ export default function Footer() {
 
   return (
     <footer className="footer">
+      <Decor variant="ribbon" />
       <div className="shell">
         <div className="footer__cta">
           <h2 className="display footer__cta-title">
@@ -42,7 +48,13 @@ export default function Footer() {
           </h2>
 
           <div className="footer__cta-cards">
-            <a className="cta-card" href={`mailto:${STUDIO.email}`} data-cursor="Email us">
+            <a
+              ref={emailCardGlass.ref}
+              className="cta-card glass-panel"
+              href={`mailto:${STUDIO.email}`}
+              data-cursor="Email us"
+              {...emailCardGlass.handlers}
+            >
               <span>Want to discuss through message?</span>
               <span className="cta-card__row">
                 <span className="btn btn--yellow btn--sm">Email us</span>
@@ -50,12 +62,14 @@ export default function Footer() {
               </span>
             </a>
             <a
-              className="cta-card"
+              ref={gigCardGlass.ref}
+              className="cta-card glass-panel"
               href="#book"
               data-cursor="Send inquiry"
               onClick={() => {
                 window.setTimeout(() => document.getElementById("field-name")?.focus(), 450);
               }}
+              {...gigCardGlass.handlers}
             >
               <span>Or discuss through a Gig?</span>
               <span className="cta-card__row">
@@ -72,6 +86,18 @@ export default function Footer() {
             <p>One short email a month: new work, open slots, and the odd poster drop.</p>
           </div>
           <form className="footer__subscribe-form" onSubmit={onSubscribe} noValidate>
+            <div className="hp-field" aria-hidden="true">
+              <label htmlFor="newsletter-company">Company</label>
+              <input
+                id="newsletter-company"
+                name="company"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={trap}
+                onChange={(event) => setTrap(event.target.value)}
+              />
+            </div>
             <label className="sr-only" htmlFor="newsletter-email">
               Email address
             </label>

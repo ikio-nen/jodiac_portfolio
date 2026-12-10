@@ -1,7 +1,32 @@
 import Reveal from "../components/Reveal";
 import { STUDIO } from "../data/site";
+import { useGlassPhysics } from "../lib/useGlassPhysics";
 
 const FEATURED = ["Instagram", "Dribbble", "LinkedIn"];
+
+function SocialCard({ social }: { social: (typeof STUDIO.socials)[number] }) {
+  const { ref, handlers } = useGlassPhysics<HTMLAnchorElement>({
+    maxTilt: 5.5,
+    lift: -5,
+    hoverScale: 1.02,
+  });
+
+  return (
+    <a
+      ref={ref}
+      className="social__card glass-panel"
+      href={social.href}
+      target="_blank"
+      rel="noreferrer noopener"
+      data-cursor={`Open ${social.label}`}
+      {...handlers}
+    >
+      <span className="mono social__platform">{social.label}</span>
+      <span className="social__handle">{social.handle}</span>
+      <span className="social__arrow" aria-hidden="true">↗</span>
+    </a>
+  );
+}
 
 export default function Social() {
   const featured = STUDIO.socials.filter((social) => FEATURED.includes(social.label));
@@ -18,18 +43,7 @@ export default function Social() {
 
         <div className="social__grid">
           {featured.map((social) => (
-            <a
-              key={social.label}
-              className="social__card"
-              href={social.href}
-              target="_blank"
-              rel="noreferrer noopener"
-              data-cursor={`Open ${social.label}`}
-            >
-              <span className="mono social__platform">{social.label}</span>
-              <span className="social__handle">{social.handle}</span>
-              <span className="social__arrow" aria-hidden="true">↗</span>
-            </a>
+            <SocialCard key={social.label} social={social} />
           ))}
         </div>
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Decor from "../components/Decor";
 import Reveal from "../components/Reveal";
 import { SERVICES } from "../data/site";
 
@@ -7,6 +8,7 @@ export default function Services() {
 
   return (
     <section className="services section" id="services">
+      <Decor variant="ribbon" />
       <div className="shell">
         <Reveal>
           <div className="section-top section-top--light">
@@ -14,7 +16,7 @@ export default function Services() {
             <h2 className="display section-title">
               Unlock success
               <br />
-              with us at <span className="script">Jodiac</span>
+              with us at <span className="script">Jodiac</span><span className="script-dot">.</span>
             </h2>
             <div className="section-top__aside">
               <a className="btn btn--yellow" href="#book" data-cursor="Book a gig">

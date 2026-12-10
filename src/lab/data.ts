@@ -1,38 +1,41 @@
 /** Jodiac content and imagery reused across the animation demos. */
 
 export const SHOTS = {
-  vot: "/work/vot-site.jpg",
-  votPoster: "/work/vot.jpg",
-  aurum: "/work/aurum.jpg",
-  editorial: "/work/editorial.jpg",
-  merch: "/work/merch.jpg",
-  mess: "/work/mess-cover.jpg",
-  splash: "/work/mess-splash.jpg",
-  list: "/work/mess-list.jpg",
-  detail: "/work/mess-detail.jpg",
-  photos: "/work/mess-photos.jpg",
+  vot: "/work/vot-phones.webp",
+  votSite: "/work/vot-site.webp",
+  votPoster: "/work/vot.webp",
+  aurum: "/work/aurum.webp",
+  jodiac: "/work/jodiac-showcase.webp",
+  merch: "/work/merch.webp",
+  greyToGreen: "/work/grey-to-green.webp",
+  dattatreya: "/work/dattatreya.webp",
+  mess: "/work/mess-cover.webp",
+  splash: "/work/mess-splash.webp",
+  list: "/work/mess-list.webp",
+  detail: "/work/mess-detail.webp",
+  photos: "/work/mess-photos.webp",
 };
 
 export const LAB_STATEMENT =
   "We build brands and websites that make ambitious teams look like the category leader.";
 
 export const PROJECT_CARDS = [
-  { label: "Vibe On Top", src: SHOTS.vot, alt: "Vibe On Top storefront homepage" },
+  { label: "Vibe On Top", src: SHOTS.vot, alt: "Vibe On Top mobile storefront" },
+  { label: "Jodiac", src: SHOTS.jodiac, alt: "Jodiac visual identity & web services" },
+  { label: "Grey to Green", src: SHOTS.greyToGreen, alt: "Grey to Green environmental platform" },
+  { label: "Dattatreya", src: SHOTS.dattatreya, alt: "Dattatreya startup and investor platform" },
   { label: "Mess", src: SHOTS.mess, alt: "Mess booking app screens" },
-  { label: "Poster range", src: SHOTS.votPoster, alt: "VOT poster and merch range" },
-  { label: "Apparel", src: SHOTS.aurum, alt: "Apparel range artwork" },
-  { label: "Design canvas", src: SHOTS.merch, alt: "Jodiac design canvas with artboards" },
 ];
 
 export const PROJECT_NAMES = [
-  { name: "Vibe On Top", image: SHOTS.vot, alt: "Vibe On Top storefront homepage" },
+  { name: "Vibe On Top", image: SHOTS.vot, alt: "Vibe On Top mobile storefront" },
+  { name: "Jodiac", image: SHOTS.jodiac, alt: "Jodiac visual identity & web services" },
+  { name: "Grey to Green", image: SHOTS.greyToGreen, alt: "Grey to Green environmental platform" },
+  { name: "Dattatreya", image: SHOTS.dattatreya, alt: "Dattatreya startup and investor platform" },
   { name: "Mess", image: SHOTS.mess, alt: "Mess booking app screens" },
-  { name: "Urban Culture", image: SHOTS.detail, alt: "Mess hotel detail screen" },
-  { name: "The Flamingo", image: SHOTS.aurum, alt: "Apparel range artwork" },
-  { name: "Bold Reports", image: SHOTS.list, alt: "Mess hotel list screen" },
-  { name: "Skill-Up", image: SHOTS.photos, alt: "Mess photo viewer screen" },
-  { name: "Spirited Away", image: SHOTS.merch, alt: "Merch and apparel artwork" },
-  { name: "VOT drop", image: SHOTS.votPoster, alt: "VOT poster series" },
+  { name: "VOT Live", image: SHOTS.votSite, alt: "Vibe On Top live storefront" },
+  { name: "Spirited Away", image: SHOTS.votPoster, alt: "VOT poster series" },
+  { name: "Aurum", image: SHOTS.aurum, alt: "Apparel range artwork" },
 ];
 
 export const GALLERY_PHOTOS = [
@@ -40,7 +43,25 @@ export const GALLERY_PHOTOS = [
     title: "Vibe On Top",
     text: "A storefront built like a drop, <b>sold out twice</b>.",
     image: SHOTS.vot,
-    alt: "Vibe On Top storefront homepage",
+    alt: "Vibe On Top mobile storefront",
+  },
+  {
+    title: "Jodiac",
+    text: "Identity, decks and <b>web services</b>.",
+    image: SHOTS.jodiac,
+    alt: "Jodiac visual identity showcase",
+  },
+  {
+    title: "Grey to Green",
+    text: "295+ projects united for <b>a trillion trees</b>.",
+    image: SHOTS.greyToGreen,
+    alt: "Grey to Green restoration platform",
+  },
+  {
+    title: "Dattatreya",
+    text: "Connecting 3,000+ founders with <b>ideas and capital</b>.",
+    image: SHOTS.dattatreya,
+    alt: "Dattatreya startup community",
   },
   {
     title: "Mess",
@@ -48,31 +69,13 @@ export const GALLERY_PHOTOS = [
     image: SHOTS.splash,
     alt: "Mess app splash screen",
   },
-  {
-    title: "Mess",
-    text: "Filters, map view and <b>a checkout that holds</b>.",
-    image: SHOTS.list,
-    alt: "Mess hotel list screen",
-  },
-  {
-    title: "Poster range",
-    text: "Poster system for a <b>launch campaign</b>.",
-    image: SHOTS.votPoster,
-    alt: "VOT poster and merch range",
-  },
-  {
-    title: "Apparel",
-    text: "Print-ready artwork, <b>carried off screen</b>.",
-    image: SHOTS.aurum,
-    alt: "Apparel range artwork",
-  },
 ];
 
 export const CURTAIN_SLIDES = [
-  { src: SHOTS.vot, alt: "Vibe On Top storefront homepage", title: "Vibe On Top", label: "E-commerce" },
-  { src: SHOTS.mess, alt: "Mess app screens", title: "Mess", label: "Product design" },
-  { src: SHOTS.aurum, alt: "Aurum poster", title: "Aurum", label: "Poster system" },
-  { src: SHOTS.merch, alt: "Merch artwork", title: "Merch", label: "Art direction" },
+  { src: SHOTS.vot, alt: "Vibe On Top mobile storefront", title: "Vibe On Top", label: "Ecommerce · 2025" },
+  { src: SHOTS.jodiac, alt: "Jodiac brand and web services", title: "Jodiac", label: "Web Services · 2025" },
+  { src: SHOTS.greyToGreen, alt: "Grey to Green environmental platform", title: "Grey to Green", label: "Environment · 2023" },
+  { src: SHOTS.dattatreya, alt: "Dattatreya startup platform", title: "Dattatreya", label: "Tech & Business · 2023" },
 ];
 
 export const PROCESS_STEPS = [
@@ -87,14 +90,14 @@ export const PROCESS_STEPS = [
     num: "02",
     title: "Design",
     text: "Moodboard to high-fidelity screens. You review in Figma.",
-    image: SHOTS.merch,
+    image: SHOTS.jodiac,
     alt: "Jodiac design canvas with artboards",
   },
   {
     num: "03",
     title: "Build",
     text: "Pixel-accurate development, tested on real devices.",
-    image: SHOTS.vot,
+    image: SHOTS.votSite,
     alt: "Vibe On Top storefront homepage",
   },
   {
@@ -171,9 +174,9 @@ export const DRAWER_MENU = {
     { id: "contact", label: "Contact" },
   ],
   sublists: {
-    work: ["Vibe On Top", "Mess", "Urban Culture", "The Flamingo"],
+    work: ["Vibe On Top", "Jodiac", "Grey to Green", "Dattatreya"],
     services: ["UI & UX", "Web development", "Merch", "Branding"],
-    studio: ["About us", "Process", "Numbers", "Journal"],
+    studio: ["About us", "Process", "Numbers", "Timeline"],
     contact: ["Book a gig", "Email us", "Careers", "Press"],
   },
   secondaryLinks: [
@@ -183,8 +186,8 @@ export const DRAWER_MENU = {
 };
 
 export const SPLIT_FLAP_SETS = [
-  ["Vibe On Top", "E-commerce", "2025"],
-  ["Mess", "Product UI", "2025"],
-  ["Aurum", "Poster system", "2024"],
-  ["Urban Culture", "Identity", "2024"],
+  ["Vibe On Top", "Ecommerce", "2025"],
+  ["Jodiac", "Web Services", "2025"],
+  ["Grey to Green", "Environment", "2023"],
+  ["Dattatreya", "Tech & Business", "2023"],
 ];

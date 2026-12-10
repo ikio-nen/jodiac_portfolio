@@ -4,6 +4,9 @@ import { STUDIO } from "../data/site";
 export default function Hero() {
   return (
     <section className="hero" id="top">
+      <div className="hero__art" aria-hidden="true">
+        <img src="/brand/hero-art.webp" alt="" width={1344} height={756} fetchPriority="high" />
+      </div>
       <div className="shell">
         <div className="hero__meta">
           <span className="mono">✦ Independent design &amp; web studio</span>
@@ -29,23 +32,6 @@ export default function Hero() {
                 <span className="btn__arrow" aria-hidden="true">↗</span>
               </a>
             </Magnetic>
-
-            <a className="orbit" href="#work" aria-label="View our work" data-cursor="See the work">
-              <svg className="orbit__ring" viewBox="0 0 140 140" aria-hidden="true">
-                <defs>
-                  <path
-                    id="orbit-path"
-                    d="M70,70 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"
-                  />
-                </defs>
-                <text>
-                  <textPath href="#orbit-path" startOffset="0">
-                    VIEW OUR WORK · VIEW OUR WORK ·
-                  </textPath>
-                </text>
-              </svg>
-              <span className="orbit__arrow" aria-hidden="true">↗</span>
-            </a>
           </div>
         </div>
       </div>

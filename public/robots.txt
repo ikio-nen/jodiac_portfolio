@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+# The animation lab is a component playground, not a public page.
+Disallow: /lab
+Disallow: /lab/
+
+Sitemap: https://jodiac.design/sitemap.xml

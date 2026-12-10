@@ -21,6 +21,17 @@ create table if not exists leads (
 
 create index if not exists leads_created_at_idx on leads (created_at desc);
 
+-- Sliding-window rate limit log for the public API routes.
+-- Holds a hashed IP only; pruned automatically after one day.
+create table if not exists request_log (
+  id text primary key,
+  scope text not null,
+  ip_hash text not null,
+  created_at text not null default (datetime('now'))
+);
+
+create index if not exists request_log_lookup_idx on request_log (ip_hash, scope, created_at desc);
+
 create table if not exists newsletter_subscribers (
   id text primary key,
   email text not null unique,
@@ -45,18 +56,18 @@ create table if not exists projects (
 
 insert or ignore into projects (id, slug, title, client, category, year, summary, image_url, featured, published, sort_order)
 values
-  ('vot', 'vibe-on-top', 'Vibe On Top', 'VOT', 'E-commerce & brand', 2025,
-   'A black-and-gold streetwear storefront, a poster system that behaves like a drop, and a shop built to sell out.',
-   '/work/vot-site.jpg', 1, 1, 1),
-  ('mess', 'mess', 'Mess', 'Mess', 'Accommodation booking app', 2025,
+  ('vot', 'vibe-on-top', 'Vibe On Top', 'VOT', 'Ecommerce', 2025,
+   'A black-and-gold streetwear storefront, mobile drop experience, and a poster system built to sell out.',
+   '/work/vot-phones.webp', 1, 1, 1),
+  ('jodiac', 'jodiac', 'Jodiac', 'Jodiac', 'Web Services', 2025,
+   'Our studio identity, proposal deck, and web services system.',
+   '/work/jodiac-showcase.webp', 0, 1, 2),
+  ('grey-to-green', 'grey-to-green', 'Grey to Green', 'Grey to Green', 'Environment', 2023,
+   'An environmental restoration platform uniting 295+ global reforestation projects around the trillion-tree mission.',
+   '/work/grey-to-green.webp', 0, 1, 3),
+  ('dattatreya', 'dattatreya', 'Dattatreya', 'Dattatreya', 'Tech & Business', 2023,
+   'A startup-founder and investor community platform connecting 3,000+ early-stage ideas with mentorship and capital.',
+   '/work/dattatreya.webp', 0, 1, 4),
+  ('mess', 'mess', 'Mess', 'Mess', 'Accommodation App', 2025,
    'A 37-screen booking journey — from splash to voucher — for finding and reserving stays across Kolkata.',
-   '/work/mess-cover.jpg', 0, 1, 2),
-  ('urban-culture', 'urban-culture', 'Urban Culture', 'Urban Culture', 'Brand identity & website', 2024,
-   'A city-first culture platform rebuilt around a bold editorial grid and a booking flow that actually converts.',
-   '/work/urban-culture.jpg', 0, 1, 3),
-  ('flamingo', 'the-flamingo', 'The Flamingo', 'The Flamingo', 'Campaign & art direction', 2024,
-   'A launch campaign that took a single phrase — pretty in pink — and turned it into posters, motion and a teaser site.',
-   '/work/flamingo.jpg', 0, 1, 4),
-  ('bold-reports', 'bold-reports', 'Bold Reports', 'Bold Reports', 'Product UI & design system', 2023,
-   'Forty screens of analytics UI reduced to a component library your engineers can actually ship.',
-   '/work/bold-reports.jpg', 0, 1, 5);
+   '/work/mess-cover.webp', 0, 1, 5);

@@ -1,7 +1,14 @@
-import { Suspense, lazy, useState, type ComponentType } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState, type ComponentType } from "react";
 import Modal from "../components/Modal";
 import Reveal from "../components/Reveal";
-import { PROJECTS, STUDIO, type Project } from "../data/site";
+import {
+  PROJECTS,
+  STUDIO,
+  imageSize,
+  responsiveSrcSet,
+  type Project,
+} from "../data/site";
+import { getPublishedProjects } from "../lib/leads";
 
 const CurtainSlider = lazy(
   () => import("../annnimate/curtain-slider/curtain-slider") as Promise<{ default: ComponentType<any> }>
@@ -10,26 +17,102 @@ const ScaleSlider = lazy(
   () => import("../annnimate/scale-slider/scale-slider") as Promise<{ default: ComponentType<any> }>
 );
 
-const CURTAIN_SLIDES = PROJECTS.filter((p) => p.image).map((p) => ({
-  src: p.image as string,
-  alt: `${p.title} — ${p.category}`,
-  title: p.title,
-  label: `${p.client} · ${p.year}`,
-}));
-
 const REEL_IMAGES = [
-  "/work/vot-site.jpg",
-  "/work/mess-cover.jpg",
-  "/work/urban-culture.jpg",
-  "/work/flamingo.jpg",
-  "/work/bold-reports.jpg",
-  "/work/vot.jpg",
-  "/work/aurum.jpg",
-  "/work/merch.jpg",
+  "/work/vot-phones.webp",
+  "/work/jodiac-showcase.webp",
+  "/work/grey-to-green.webp",
+  "/work/dattatreya.webp",
+  "/work/mess-cover.webp",
+  "/work/vot-site.webp",
+  "/work/vot.webp",
+  "/work/aurum.webp",
 ];
 
+function WorkCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
+  // The card stays still on purpose. The glass bend reads the page behind it, so
+  // a tilting card makes the background slide under the lens. Hover feedback is
+  // colour only: rim, badge and arrow.
+  const size = imageSize(project.image);
+
+  return (
+    <button
+      type="button"
+      className={`work-card glass-panel work-card--${project.accent}`}
+      onClick={() => onOpen(project)}
+      data-cursor="View case"
+      aria-label={`Open case study: ${project.title}`}
+    >
+      <span className="work-card__media">
+        <img
+          src={project.image}
+          srcSet={responsiveSrcSet(project.image)}
+          sizes="(max-width: 780px) 100vw, 46vw"
+          width={size.width}
+          height={size.height}
+          alt={`${project.title} — ${project.category}`}
+          loading="lazy"
+          decoding="async"
+        />
+        <span className="work-card__badge">{project.year}</span>
+      </span>
+
+      <span className="work-card__body">
+        <span className="mono work-card__client">
+          {project.year} • {project.category}
+        </span>
+        <span className="work-card__title display">{project.title}</span>
+        <span className="work-card__open" aria-hidden="true">↗</span>
+      </span>
+    </button>
+  );
+}
+
 export default function Work() {
+  const [projects, setProjects] = useState<Project[]>(PROJECTS);
   const [active, setActive] = useState<Project | null>(null);
+  const [expanded, setExpanded] = useState(false);
+
+  // Static data paints instantly; published D1 rows refine titles, summaries and
+  // images when the API answers. If the API is missing the static list stays.
+  useEffect(() => {
+    let alive = true;
+
+    getPublishedProjects().then((rows) => {
+      if (!alive || rows.length === 0) return;
+
+      const merged: Project[] = [];
+      rows.forEach((row) => {
+        const local = PROJECTS.find((project) => project.id === row.id);
+        if (!local) return;
+        merged.push({
+          ...local,
+          title: row.title?.trim() || local.title,
+          summary: row.summary?.trim() || local.summary,
+          image: row.image_url?.trim() || local.image,
+        });
+      });
+
+      if (merged.length > 0) setProjects(merged);
+    });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const curtainSlides = useMemo(
+    () =>
+      projects.map((project) => ({
+        src: project.image,
+        alt: `${project.title} — ${project.category}`,
+        title: project.title,
+        label: `${project.client} · ${project.year}`,
+      })),
+    [projects]
+  );
+
+  const visibleProjects = expanded ? projects : projects.slice(0, 4);
+  const hasMore = projects.length > 4;
 
   const goToBook = () => {
     setActive(null);
@@ -38,79 +121,75 @@ export default function Work() {
     }, 60);
   };
 
+  const activeSize = active ? imageSize(active.image) : { width: 1200, height: 750 };
+
   return (
     <section className="work section" id="work">
       <div className="shell">
         <Reveal>
           <div className="section-top">
-            <p className="mono kicker">✦ Selected work</p>
+            <p className="mono kicker">✦ Our works</p>
             <h2 className="display section-title">
-              Our <span className="accent">Works</span>
+              Innovation in <span className="accent">Motion</span>
             </h2>
             <div className="section-top__aside">
               <p>
-                A small, deliberate portfolio. Every project below shipped with a real team, a real
-                deadline and a launch date.
+                Real client builds and studio systems — shipped with bold typography, custom motion,
+                and clean engineering.
               </p>
-              <a className="link-arrow" href="#book">
-                Start a project <span aria-hidden="true">↗</span>
+              <a className="btn btn--ghost" href="#book" data-cursor="Start">
+                Start a project
+                <span className="btn__arrow" aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
         </Reveal>
 
         <Reveal>
-          <div className="work-showcase" data-cursor="Drag">
+          <div className="work-showcase glass-panel glass-panel--clear" data-cursor="Drag">
             <Suspense fallback={<div className="work-showcase__fallback" aria-busy="true" />}>
-              <CurtainSlider images={CURTAIN_SLIDES} duration={1.05} columns={12} drag />
+              <CurtainSlider images={curtainSlides} duration={1.05} columns={12} drag />
             </Suspense>
           </div>
         </Reveal>
 
         <div className="work-grid">
-          {PROJECTS.map((project, index) => (
+          {visibleProjects.map((project, index) => (
             <Reveal key={project.id} delay={index * 70} className="work-grid__cell">
-              <button
-                type="button"
-                className={`work-card work-card--${project.accent} ${
-                  project.featured ? "work-card--featured" : ""
-                }`}
-                onClick={() => setActive(project)}
-                data-cursor="View case"
-                aria-label={`Open case study: ${project.title}`}
-              >
-                {project.image ? (
-                  <span className="work-card__media">
-                    <img src={project.image} alt={`${project.title} — ${project.category}`} loading="lazy" />
-                    <span className="work-card__badge">Year {project.year}</span>
-                  </span>
-                ) : (
-                  <span className="work-card__type" aria-hidden="true">
-                    <span>{project.title}</span>
-                  </span>
-                )}
-
-                <span className="work-card__body">
-                  <span className="mono work-card__client">
-                    {project.client} · {project.year}
-                  </span>
-                  <span className="work-card__title display">{project.title}</span>
-                  <span className="work-card__cat">{project.category}</span>
-                  <span className="work-card__open" aria-hidden="true">↗</span>
-                </span>
-              </button>
+              <WorkCard project={project} onOpen={setActive} />
             </Reveal>
           ))}
         </div>
+
+        {hasMore ? (
+          <div className="work-more">
+            <button
+              type="button"
+              className="work-more__btn"
+              onClick={() => setExpanded((value) => !value)}
+              aria-expanded={expanded}
+              data-cursor={expanded ? "Collapse" : "More"}
+            >
+              <span className="work-more__pill">{expanded ? "Show Less" : "Load More"}</span>
+              <span className="btn btn--circle" aria-hidden="true">
+                {expanded ? "↑" : "↗"}
+              </span>
+            </button>
+          </div>
+        ) : null}
 
         <Reveal className="work-reel">
           <div className="work-reel__head">
             <span className="mono kicker">✦ Visual archive</span>
             <span className="work-reel__hint mono">Drag or scroll to browse</span>
           </div>
-          <Suspense fallback={<div className="work-reel__fallback" aria-busy="true" />}>
-            <ScaleSlider images={REEL_IMAGES} direction="rtl" autoplay={0.0014} radius={8} />
-          </Suspense>
+          {/* The frame is a surface, not a lens: the controls inside stay the only
+              liquid glass here, so two glass layers never stack. */}
+          <div className="work-reel__frame glass-panel">
+            <Suspense fallback={<div className="work-reel__fallback" aria-busy="true" />}>
+              <ScaleSlider images={REEL_IMAGES} direction="rtl" autoplay={0.0014} radius={8} />
+            </Suspense>
+          </div>
         </Reveal>
 
         <Reveal className="work-foot">
@@ -134,20 +213,49 @@ export default function Work() {
             <h3 className="display case__title">{active.title}</h3>
             <p className="case__client">Client — {active.client}</p>
 
-            {active.image ? (
-              <div className="case__hero">
-                <img src={active.image} alt={`${active.title} cover`} />
-              </div>
+            <div className="case__hero">
+              <img
+                src={active.image}
+                srcSet={responsiveSrcSet(active.image)}
+                sizes="(max-width: 780px) 100vw, 900px"
+                width={activeSize.width}
+                height={activeSize.height}
+                alt={`${active.title} cover`}
+                decoding="async"
+              />
+            </div>
+
+            {active.metrics && active.metrics.length > 0 ? (
+              <dl className="case__metrics">
+                {active.metrics.map((metric) => (
+                  <div key={metric.label} className="case__metric">
+                    <dt className="mono">{metric.label}</dt>
+                    <dd className="display">{metric.value}</dd>
+                  </div>
+                ))}
+              </dl>
             ) : null}
 
             {active.gallery.length > 0 ? (
               <div className="case__gallery">
-                {active.gallery.map((src, index) => (
-                  <figure key={src}>
-                    <img src={src} alt={`${active.title} — ${active.galleryLabels?.[index] ?? "detail"}`} loading="lazy" />
-                    <figcaption className="mono">{active.galleryLabels?.[index] ?? "Detail"}</figcaption>
-                  </figure>
-                ))}
+                {active.gallery.map((src, index) => {
+                  const size = imageSize(src);
+                  return (
+                    <figure key={src}>
+                      <img
+                        src={src}
+                        srcSet={responsiveSrcSet(src)}
+                        sizes="(max-width: 780px) 100vw, 420px"
+                        width={size.width}
+                        height={size.height}
+                        alt={`${active.title} — ${active.galleryLabels?.[index] ?? "detail"}`}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <figcaption className="mono">{active.galleryLabels?.[index] ?? "Detail"}</figcaption>
+                    </figure>
+                  );
+                })}
               </div>
             ) : null}
 
@@ -166,6 +274,16 @@ export default function Work() {
                 <p className="case__summary">{active.summary}</p>
               </div>
             </div>
+
+            {active.quote ? (
+              <blockquote className="case__quote">
+                <p>&ldquo;{active.quote.text}&rdquo;</p>
+                <footer className="mono">
+                  {active.quote.author}
+                  {active.quote.role ? ` · ${active.quote.role}` : ""}
+                </footer>
+              </blockquote>
+            ) : null}
 
             <div className="case__foot">
               <button type="button" className="btn btn--yellow" onClick={goToBook} data-cursor="Book">

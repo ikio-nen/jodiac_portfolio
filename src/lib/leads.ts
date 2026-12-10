@@ -88,7 +88,7 @@ function saveNewsletterDemo(email: string): Result {
  * When running locally with plain `vite dev` (no Pages Functions), falls back
  * to the browser's demo local DB in `localStorage`.
  */
-export async function submitLead(input: LeadInput): Promise<Result> {
+export async function submitLead(input: LeadInput, honeypot = ""): Promise<Result> {
   try {
     const res = await fetch("/api/leads", {
       method: "POST",
@@ -99,6 +99,8 @@ export async function submitLead(input: LeadInput): Promise<Result> {
         projectType: input.projectType,
         budget: input.budget,
         message: input.message.trim(),
+        // Hidden field: humans never fill it, bots usually do.
+        company: honeypot,
       }),
     });
 
@@ -120,12 +122,12 @@ export async function submitLead(input: LeadInput): Promise<Result> {
  * Subscribes an email to `/api/newsletter` (Cloudflare Pages Functions + D1),
  * falling back to the demo local DB when running without Pages Functions.
  */
-export async function subscribeToNewsletter(email: string): Promise<Result> {
+export async function subscribeToNewsletter(email: string, honeypot = ""): Promise<Result> {
   try {
     const res = await fetch("/api/newsletter", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      body: JSON.stringify({ email: email.trim().toLowerCase(), company: honeypot }),
     });
 
     if (res.status === 404 || res.status === 405) {

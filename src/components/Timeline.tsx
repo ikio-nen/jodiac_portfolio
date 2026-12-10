@@ -1,9 +1,42 @@
 import { useEffect, useRef, useState } from "react";
-import type { StoryMilestone } from "../data/site";
+import { imageSize, responsiveSrcSet, type StoryMilestone } from "../data/site";
+import { useGlassPhysics } from "../lib/useGlassPhysics";
 
 type Props = {
   items: StoryMilestone[];
 };
+
+function TimelineCard({ item }: { item: StoryMilestone }) {
+  const { ref, handlers } = useGlassPhysics<HTMLDivElement>({
+    maxTilt: 3.5,
+    lift: -3,
+    hoverScale: 1.008,
+  });
+  const size = item.image ? imageSize(item.image) : undefined;
+
+  return (
+    <div ref={ref} className="timeline__card glass-panel glass-panel--light" {...handlers}>
+      <div className="timeline__body">
+        <h4 className="display timeline__title">{item.title}</h4>
+        <p className="timeline__text">{item.text}</p>
+      </div>
+      {item.image && size ? (
+        <div className="timeline__media">
+          <img
+            src={item.image}
+            srcSet={responsiveSrcSet(item.image)}
+            sizes="(max-width: 780px) 280px, 190px"
+            width={size.width}
+            height={size.height}
+            alt={item.title}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 /** Vertical scroll-driven timeline story: fills its spine and lights milestones as you scroll down. */
 export default function Timeline({ items }: Props) {
@@ -80,17 +113,7 @@ export default function Timeline({ items }: Props) {
                 <span className="timeline__year">{item.year}</span>
                 <span className="mono timeline__tag">{item.tag}</span>
               </div>
-              <div className="timeline__card">
-                <div className="timeline__body">
-                  <h4 className="display timeline__title">{item.title}</h4>
-                  <p className="timeline__text">{item.text}</p>
-                </div>
-                {item.image ? (
-                  <div className="timeline__media">
-                    <img src={item.image} alt={item.title} loading="lazy" />
-                  </div>
-                ) : null}
-              </div>
+              <TimelineCard item={item} />
             </li>
           );
         })}

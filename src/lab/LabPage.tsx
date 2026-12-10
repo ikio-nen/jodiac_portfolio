@@ -340,13 +340,12 @@ export default function LabPage() {
         <div className="lab__pad">
           <MagneticTagCloud
             tags={[
-              { label: "VOT", href: "#", color: "ink" },
+              { label: "Vibe On Top", href: "#", color: "ink" },
+              { label: "Jodiac", href: "#", color: "outline" },
+              { label: "Grey to Green", href: "#", color: "outline" },
+              { label: "Dattatreya", href: "#", color: "accent" },
               { label: "Mess", href: "#", color: "outline" },
-              { label: "Urban Culture", href: "#", color: "outline" },
-              { label: "The Flamingo", href: "#", color: "accent" },
-              { label: "Bold Reports", href: "#", color: "outline" },
-              { label: "Skill-Up", href: "#", color: "ink" },
-              { label: "Spirited Away", href: "#", color: "outline" },
+              { label: "Spirited Away", href: "#", color: "ink" },
               { label: "Branding", href: "#", color: "outline" },
               { label: "Web", href: "#", color: "outline" },
               { label: "Merch", href: "#", color: "outline" },

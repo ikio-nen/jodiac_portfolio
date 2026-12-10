@@ -1,7 +1,9 @@
 import { useState, type CSSProperties, type FormEvent } from "react";
+import Decor from "../components/Decor";
 import Reveal from "../components/Reveal";
 import { BUDGET, PROJECT_TYPES, STUDIO } from "../data/site";
 import { submitLead } from "../lib/leads";
+import { useGlassPhysics } from "../lib/useGlassPhysics";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -15,6 +17,8 @@ export default function BookGig() {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
+  const [trap, setTrap] = useState("");
+  const formGlass = useGlassPhysics<HTMLFormElement>({ tilt: false });
 
   const budgetPercent = ((budget - BUDGET.min) / (BUDGET.max - BUDGET.min)) * 100;
 
@@ -40,7 +44,7 @@ export default function BookGig() {
     setStatus("sending");
     setError("");
 
-    const result = await submitLead({ name, email, projectType, budget, message });
+    const result = await submitLead({ name, email, projectType, budget, message }, trap);
 
     if (result.ok) {
       setStatus("sent");
@@ -49,6 +53,7 @@ export default function BookGig() {
       setProjectType(PROJECT_TYPES[0]);
       setBudget(BUDGET.start);
       setMessage("");
+      setTrap("");
       return;
     }
 
@@ -61,6 +66,7 @@ export default function BookGig() {
 
   return (
     <section className="book section" id="book">
+      <Decor variant="arcs" />
       <div className="shell">
         <div className="book__grid">
           <Reveal className="book__intro">
@@ -108,7 +114,21 @@ export default function BookGig() {
                 </button>
               </div>
             ) : (
-              <form className="book__form" onSubmit={onSubmit} noValidate>
+              <form ref={formGlass.ref} className="book__form glass-panel" onSubmit={onSubmit} noValidate {...formGlass.handlers}>
+                {/* Honeypot: hidden from people and assistive tech, filled only by bots. */}
+                <div className="hp-field" aria-hidden="true">
+                  <label htmlFor="field-company">Company</label>
+                  <input
+                    id="field-company"
+                    name="company"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={trap}
+                    onChange={(event) => setTrap(event.target.value)}
+                  />
+                </div>
+
                 <div className="field">
                   <label htmlFor="field-name">
                     <span className="mono">01</span> Full Name
@@ -204,7 +224,7 @@ export default function BookGig() {
                     type="submit"
                     className="btn btn--yellow"
                     disabled={status === "sending"}
-                    data-cursor="Send"
+                    data-cursor="hover"
                   >
                     {status === "sending" ? "Sending…" : "Send an Inquiry"}
                   </button>
