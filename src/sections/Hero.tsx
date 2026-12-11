@@ -10,8 +10,6 @@ export default function Hero() {
       </div>
       <Decor variant="constellations" />
       <Decor variant="compass" />
-      <Decor variant="constellations" className="decor--hero-bottom" />
-      <Decor variant="compass" className="decor--hero-bottom-compass" />
       <div className="shell">
         <div className="hero__meta">
           <span className="mono">✦ Independent design &amp; web studio</span>

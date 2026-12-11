@@ -723,32 +723,6 @@ section[id] {
   color: var(--yellow);
 }
 
-.hero .decor--hero-bottom {
-  top: auto;
-  bottom: 2.8rem;
-  left: 0;
-  width: min(88vw, 1180px);
-  height: clamp(160px, 24vh, 250px);
-  opacity: 0.34;
-  -webkit-mask-image:
-    linear-gradient(90deg, #000 0%, #000 72%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, #000 22%, #000 84%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, #000 0%, #000 72%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, #000 22%, #000 84%, transparent 100%);
-  mask-composite: intersect;
-}
-
-.hero .decor--hero-bottom-compass {
-  top: auto;
-  bottom: 2.2rem;
-  left: clamp(32%, 44vw, 50%);
-  width: clamp(110px, 11vw, 150px);
-  height: clamp(110px, 11vw, 150px);
-  opacity: 0.34;
-}
-
 .faq .decor--constellations {
   inset: 0;
   width: 100%;
@@ -802,22 +776,6 @@ section[id] {
     width: 88px;
     height: 88px;
     opacity: 0.3;
-  }
-
-  .hero .decor--hero-bottom {
-    left: 0;
-    bottom: 2.8rem;
-    width: 100vw;
-    height: 110px;
-    opacity: 0.32;
-  }
-
-  .hero .decor--hero-bottom-compass {
-    left: 48%;
-    bottom: 2.4rem;
-    width: 84px;
-    height: 84px;
-    opacity: 0.24;
   }
 
   .faq .decor--compass {
@@ -1159,7 +1117,6 @@ section[id] {
   color: var(--text-dim);
   border-bottom: 1px solid var(--ink-line);
   padding-bottom: 1rem;
-  transform: translateY(-3px);
 }
 
 .hero__title {
