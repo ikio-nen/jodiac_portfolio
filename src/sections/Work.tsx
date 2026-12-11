@@ -72,27 +72,28 @@ export default function Work() {
   const [active, setActive] = useState<Project | null>(null);
   const [expanded, setExpanded] = useState(false);
 
-  // Static data paints instantly; published D1 rows refine titles, summaries and
-  // images when the API answers. If the API is missing the static list stays.
+  // Static data paints instantly; published D1 rows can update matching items
+  // without dropping projects missing from an older D1 seed.
   useEffect(() => {
     let alive = true;
 
     getPublishedProjects().then((rows) => {
       if (!alive || rows.length === 0) return;
 
-      const merged: Project[] = [];
-      rows.forEach((row) => {
-        const local = PROJECTS.find((project) => project.id === row.id);
-        if (!local) return;
-        merged.push({
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      const merged = PROJECTS.map((local) => {
+        const row = byId.get(local.id);
+        if (!row) return local;
+        const nextImage = row.image_url?.trim();
+        return {
           ...local,
           title: row.title?.trim() || local.title,
           summary: row.summary?.trim() || local.summary,
-          image: row.image_url?.trim() || local.image,
-        });
+          image: nextImage && !nextImage.endsWith(".jpg") ? nextImage : local.image,
+        };
       });
 
-      if (merged.length > 0) setProjects(merged);
+      setProjects(merged);
     });
 
     return () => {

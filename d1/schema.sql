@@ -54,7 +54,9 @@ create table if not exists projects (
   created_at text not null default (datetime('now'))
 );
 
-insert or ignore into projects (id, slug, title, client, category, year, summary, image_url, featured, published, sort_order)
+delete from projects where id in ('urban-culture', 'flamingo', 'bold-reports');
+
+insert into projects (id, slug, title, client, category, year, summary, image_url, featured, published, sort_order)
 values
   ('vot', 'vibe-on-top', 'Vibe On Top', 'VOT', 'Ecommerce', 2025,
    'A black-and-gold streetwear storefront, mobile drop experience, and a poster system built to sell out.',
@@ -70,4 +72,15 @@ values
    '/work/dattatreya.webp', 0, 1, 4),
   ('mess', 'mess', 'Mess', 'Mess', 'Accommodation App', 2025,
    'A 37-screen booking journey — from splash to voucher — for finding and reserving stays across Kolkata.',
-   '/work/mess-cover.webp', 0, 1, 5);
+   '/work/mess-cover.webp', 0, 1, 5)
+on conflict(id) do update set
+  slug = excluded.slug,
+  title = excluded.title,
+  client = excluded.client,
+  category = excluded.category,
+  year = excluded.year,
+  summary = excluded.summary,
+  image_url = excluded.image_url,
+  featured = excluded.featured,
+  published = excluded.published,
+  sort_order = excluded.sort_order;
