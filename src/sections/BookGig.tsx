@@ -1,5 +1,4 @@
 import { useState, type CSSProperties, type FormEvent } from "react";
-import Decor from "../components/Decor";
 import Reveal from "../components/Reveal";
 import { BUDGET, PROJECT_TYPES, STUDIO } from "../data/site";
 import { submitLead } from "../lib/leads";
@@ -66,7 +65,6 @@ export default function BookGig() {
 
   return (
     <section className="book section" id="book">
-      <Decor variant="arcs" />
       <div className="shell">
         <div className="book__grid">
           <Reveal className="book__intro">

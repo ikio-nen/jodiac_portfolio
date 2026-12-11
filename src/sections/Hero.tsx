@@ -1,3 +1,4 @@
+import Decor from "../components/Decor";
 import Magnetic from "../components/Magnetic";
 import { STUDIO } from "../data/site";
 
@@ -7,6 +8,10 @@ export default function Hero() {
       <div className="hero__art" aria-hidden="true">
         <img src="/brand/hero-art.webp" alt="" width={1344} height={756} fetchPriority="high" />
       </div>
+      <Decor variant="constellations" />
+      <Decor variant="compass" />
+      <Decor variant="constellations" className="decor--hero-bottom" />
+      <Decor variant="compass" className="decor--hero-bottom-compass" />
       <div className="shell">
         <div className="hero__meta">
           <span className="mono">✦ Independent design &amp; web studio</span>

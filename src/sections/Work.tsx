@@ -37,7 +37,7 @@ function WorkCard({ project, onOpen }: { project: Project; onOpen: (project: Pro
   return (
     <button
       type="button"
-      className={`work-card glass-panel work-card--${project.accent}`}
+      className={`work-card glass-panel glass-panel--liquid work-card--${project.accent}`}
       onClick={() => onOpen(project)}
       data-cursor="View case"
       aria-label={`Open case study: ${project.title}`}
@@ -147,7 +147,7 @@ export default function Work() {
         </Reveal>
 
         <Reveal>
-          <div className="work-showcase glass-panel glass-panel--clear" data-cursor="Drag">
+          <div className="work-showcase glass-panel glass-panel--clear glass-panel--liquid" data-cursor="Drag">
             <Suspense fallback={<div className="work-showcase__fallback" aria-busy="true" />}>
               <CurtainSlider images={curtainSlides} duration={1.05} columns={12} drag />
             </Suspense>
@@ -186,7 +186,7 @@ export default function Work() {
           </div>
           {/* The frame is a surface, not a lens: the controls inside stay the only
               liquid glass here, so two glass layers never stack. */}
-          <div className="work-reel__frame glass-panel">
+          <div className="work-reel__frame glass-panel glass-panel--clear glass-panel--liquid">
             <Suspense fallback={<div className="work-reel__fallback" aria-busy="true" />}>
               <ScaleSlider images={REEL_IMAGES} direction="rtl" autoplay={0.0014} radius={8} />
             </Suspense>

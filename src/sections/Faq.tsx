@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Decor from "../components/Decor";
 import Reveal from "../components/Reveal";
 import { FAQS, STUDIO } from "../data/site";
 
@@ -7,6 +8,8 @@ export default function Faq() {
 
   return (
     <section className="faq section" id="faq">
+      <Decor variant="constellations" />
+      <Decor variant="compass" />
       <div className="shell faq__grid">
         <Reveal className="faq__intro">
           <p className="mono kicker">✦ Frequently asked questions</p>

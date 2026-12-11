@@ -576,12 +576,194 @@ section[id] {
   opacity: 0.16;
 }
 
-.book .decor--arcs {
-  left: -6rem;
-  bottom: 2rem;
-  width: 370px;
-  height: 370px;
-  opacity: 0.3;
+.decor__layer {
+  will-change: transform;
+}
+
+.decor__layer--drift {
+  animation: decor-drift 18s ease-in-out infinite alternate;
+}
+
+.decor__layer--orbit {
+  transform-origin: 200px 200px;
+  animation: decor-orbit 46s linear infinite;
+}
+
+.decor__layer--orbit-reverse {
+  transform-origin: 200px 200px;
+  animation: decor-orbit 62s linear infinite reverse;
+}
+
+.decor__compass .decor__needle {
+  transform-origin: 200px 200px;
+  animation: compass-needle 9s ease-in-out infinite;
+}
+
+.decor__stroke {
+  stroke-dasharray: 560;
+  animation: decor-flow 16s linear infinite;
+}
+
+.decor__stroke--constellation {
+  stroke-dasharray: 420;
+  animation: constellation-draw 14s ease-in-out infinite alternate;
+}
+
+.decor__stroke--dash {
+  stroke-dasharray: 12 10;
+  animation: decor-dash-march 24s linear infinite;
+}
+
+.decor__stroke--ghost {
+  stroke-dasharray: 280;
+  animation: decor-flow 22s linear infinite reverse;
+}
+
+.decor__star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: decor-twinkle 5.5s ease-in-out infinite;
+}
+
+@keyframes decor-drift {
+  0% {
+    transform: translate3d(-1.5%, 1%, 0) rotate(-1.2deg);
+  }
+
+  100% {
+    transform: translate3d(1.8%, -1.6%, 0) rotate(1.4deg);
+  }
+}
+
+@keyframes decor-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes compass-needle {
+  0%,
+  100% {
+    transform: rotate(-12deg);
+  }
+
+  35% {
+    transform: rotate(15deg);
+  }
+
+  68% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes constellation-draw {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0.36;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.78;
+  }
+}
+
+@keyframes decor-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -1120;
+  }
+}
+
+@keyframes decor-dash-march {
+  to {
+    stroke-dashoffset: -220;
+  }
+}
+
+@keyframes decor-twinkle {
+  0%,
+  100% {
+    transform: scale(0.88) rotate(-6deg);
+    opacity: 0.45;
+  }
+
+  50% {
+    transform: scale(1.12) rotate(8deg);
+    opacity: 0.95;
+  }
+}
+
+.hero .decor--constellations {
+  top: 3.2rem;
+  left: 0;
+  width: min(58vw, 780px);
+  height: clamp(140px, 21vh, 230px);
+  opacity: 0.52;
+  color: rgba(255, 224, 102, 0.92);
+  -webkit-mask-image:
+    linear-gradient(90deg, #000 0%, #000 68%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, #000 0%, #000 68%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 18%, #000 78%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.hero .decor--compass {
+  top: 3.8rem;
+  left: clamp(0.8rem, 3vw, 2.8rem);
+  width: clamp(110px, 12vw, 158px);
+  height: clamp(110px, 12vw, 158px);
+  opacity: 0.36;
+  color: var(--yellow);
+}
+
+.hero .decor--hero-bottom {
+  top: auto;
+  bottom: 2.8rem;
+  left: 0;
+  width: min(88vw, 1180px);
+  height: clamp(160px, 24vh, 250px);
+  opacity: 0.34;
+  -webkit-mask-image:
+    linear-gradient(90deg, #000 0%, #000 72%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 22%, #000 84%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, #000 0%, #000 72%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 22%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.hero .decor--hero-bottom-compass {
+  top: auto;
+  bottom: 2.2rem;
+  left: clamp(32%, 44vw, 50%);
+  width: clamp(110px, 11vw, 150px);
+  height: clamp(110px, 11vw, 150px);
+  opacity: 0.34;
+}
+
+.faq .decor--constellations {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.42;
+  color: rgba(255, 224, 102, 0.92);
+}
+
+.faq .decor--compass {
+  left: -3rem;
+  bottom: -3.5rem;
+  width: clamp(280px, 32vw, 440px);
+  height: clamp(280px, 32vw, 440px);
+  opacity: 0.44;
+  color: var(--yellow);
 }
 
 .services .decor--ribbon {
@@ -607,11 +789,43 @@ section[id] {
 }
 
 @media (max-width: 780px) {
-  .book .decor--arcs {
+  .hero .decor--constellations {
+    top: 3.5rem;
+    width: 92vw;
+    height: 120px;
+    opacity: 0.42;
+  }
+
+  .hero .decor--compass {
+    top: 3.6rem;
+    left: 0.5rem;
+    width: 88px;
+    height: 88px;
+    opacity: 0.3;
+  }
+
+  .hero .decor--hero-bottom {
+    left: 0;
+    bottom: 2.8rem;
+    width: 100vw;
+    height: 110px;
+    opacity: 0.32;
+  }
+
+  .hero .decor--hero-bottom-compass {
+    left: 48%;
+    bottom: 2.4rem;
+    width: 84px;
+    height: 84px;
+    opacity: 0.24;
+  }
+
+  .faq .decor--compass {
     width: 240px;
     height: 240px;
-    left: -5rem;
-    bottom: 1.5rem;
+    left: -3.5rem;
+    bottom: -2.5rem;
+    opacity: 0.34;
   }
 
   .services .decor--ribbon {
@@ -945,7 +1159,7 @@ section[id] {
   color: var(--text-dim);
   border-bottom: 1px solid var(--ink-line);
   padding-bottom: 1rem;
-  animation: hero-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform: translateY(-3px);
 }
 
 .hero__title {
@@ -957,11 +1171,6 @@ section[id] {
 
 .hero__line {
   display: block;
-  animation: hero-rise 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-}
-
-.hero__line:nth-child(2) {
-  animation-delay: 0.2s;
 }
 
 .hero__line--accent {
@@ -975,19 +1184,6 @@ section[id] {
   gap: clamp(1.5rem, 4vw, 3.5rem);
   flex-wrap: wrap;
   padding-bottom: clamp(2.5rem, 5vw, 4rem);
-  animation: hero-rise 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 .hero__copy {
@@ -1150,7 +1346,7 @@ section[id] {
 .work {
   background-color: var(--ink);
   background-image:
-    linear-gradient(180deg, rgba(11, 11, 11, 0.93) 0%, rgba(11, 11, 11, 0.86) 50%, rgba(11, 11, 11, 0.94) 100%),
+    linear-gradient(180deg, rgba(11, 11, 11, 0.66) 0%, rgba(11, 11, 11, 0.54) 50%, rgba(11, 11, 11, 0.72) 100%),
     url("/bg/story-water.webp");
   background-size: cover;
   background-position: center;
@@ -1171,11 +1367,11 @@ section[id] {
   height: clamp(340px, 56vh, 560px);
   border-radius: 14px;
   border: 1px solid var(--ink-line);
-  background: #0f0f0f;
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .work-showcase .cs_wrap {
-  --cs-bg: #0f0f0f;
+  --cs-bg: transparent;
   --cs-fg: var(--text);
   --cs-accent: var(--yellow);
   --cs-on-accent: var(--ink);
@@ -1184,9 +1380,9 @@ section[id] {
 }
 
 .work-showcase .cs_arrow {
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 18, 22, 0.24) 100%);
-  backdrop-filter: blur(4px) saturate(125%);
-  -webkit-backdrop-filter: blur(4px) saturate(125%);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.015) 100%);
+  backdrop-filter: blur(2.5px) saturate(125%);
+  -webkit-backdrop-filter: blur(2.5px) saturate(125%);
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-top-color: rgba(255, 255, 255, 0.48);
   color: #f4f2ea;
@@ -1242,12 +1438,12 @@ section[id] {
   height: clamp(260px, 38vh, 380px);
   border-radius: 14px;
   border: 1px solid var(--ink-line);
-  background: #0f0f0f;
+  background: rgba(255, 255, 255, 0.015);
 }
 
 .work-reel .scs_wrap {
   --scs-bg: transparent;
-  --scs-tile: rgba(255, 255, 255, 0.04);
+  --scs-tile: rgba(255, 255, 255, 0.025);
   --scs-fg: var(--text);
   --scs-grey: var(--text-dim);
   --scs-line: rgba(255, 255, 255, 0.14);
@@ -1258,9 +1454,9 @@ section[id] {
 }
 
 .work-reel__frame .scs_pill {
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.14) 0%, rgba(18, 18, 22, 0.24) 100%);
-  backdrop-filter: blur(4px) saturate(125%);
-  -webkit-backdrop-filter: blur(4px) saturate(125%);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.015) 100%);
+  backdrop-filter: blur(2.5px) saturate(125%);
+  -webkit-backdrop-filter: blur(2.5px) saturate(125%);
   border: 1px solid rgba(255, 255, 255, 0.26);
   border-top-color: rgba(255, 255, 255, 0.5);
   box-shadow:
@@ -1300,10 +1496,12 @@ section[id] {
 }
 
 .work-card {
-  --glass-base: rgba(16, 16, 20, 0.16);
-  --glass-blur: 5px;
-  --glass-saturate: 120%;
-  --glass-rim-top: rgba(255, 255, 255, 0.46);
+  --glass-base: rgba(255, 255, 255, 0.025);
+  --glass-blur: 2.5px;
+  --glass-saturate: 122%;
+  --glass-grad: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.01) 50%, rgba(255, 255, 255, 0.05) 100%);
+  --glass-sheen: linear-gradient(132deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 30%, transparent 56%);
+  --glass-rim-top: rgba(255, 255, 255, 0.48);
   --glass-rim-left: rgba(255, 255, 255, 0.32);
   --glass-hi: rgba(255, 255, 255, 0.44);
   display: flex;
@@ -1313,7 +1511,7 @@ section[id] {
   color: var(--text);
   border-radius: 14px;
   box-shadow:
-    0 10px 28px -10px rgba(0, 0, 0, 0.35),
+    0 10px 28px -10px rgba(0, 0, 0, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.42),
     inset 0 0 0 1px rgba(255, 255, 255, 0.14);
   transition: border-color 0.3s ease, box-shadow 0.35s ease;
@@ -1332,7 +1530,7 @@ section[id] {
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #0d0d0d;
+  background: rgba(13, 13, 16, 0.16);
 }
 
 .work-grid__cell:nth-child(5) .work-card__media {
@@ -1360,9 +1558,9 @@ section[id] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.16) 0%, rgba(14, 14, 18, 0.34) 100%);
-  backdrop-filter: blur(4px) saturate(120%);
-  -webkit-backdrop-filter: blur(4px) saturate(120%);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 100%);
+  backdrop-filter: blur(2.5px) saturate(120%);
+  -webkit-backdrop-filter: blur(2.5px) saturate(120%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-top-color: rgba(255, 255, 255, 0.5);
   box-shadow:
@@ -1383,8 +1581,8 @@ section[id] {
   gap: 0.25rem;
   padding: 1.15rem 1.35rem 1.35rem;
   position: relative;
-  background: linear-gradient(180deg, rgba(14, 14, 18, 0.08) 0%, rgba(14, 14, 18, 0.22) 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(11, 11, 11, 0.12) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .work-card__client {
@@ -1439,7 +1637,7 @@ section[id] {
   border-radius: 999px;
   border: 1px solid rgba(255, 212, 0, 0.54);
   border-top-color: rgba(255, 248, 195, 0.88);
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 212, 0, 0.05) 100%);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 212, 0, 0.025) 100%);
   backdrop-filter: blur(2.5px) saturate(115%);
   -webkit-backdrop-filter: blur(2.5px) saturate(115%);
   box-shadow:
@@ -2469,6 +2667,12 @@ section[id] {
   background-size: cover;
   background-position: center;
   color: var(--text);
+  overflow: hidden;
+}
+
+.faq .shell {
+  position: relative;
+  z-index: 1;
 }
 
 .faq__grid {
