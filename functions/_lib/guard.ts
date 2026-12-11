@@ -69,25 +69,37 @@ export async function allowRequest(
     .replace("T", " ")
     .slice(0, 19);
 
-  const { results } = await env.DB.prepare(
-    "SELECT COUNT(*) AS hits FROM request_log WHERE scope = ? AND ip_hash = ? AND created_at >= ?"
-  )
-    .bind(scope, ipHash, since)
-    .all<{ hits: number | string }>();
+  try {
+    const { results } = await env.DB.prepare(
+      "SELECT COUNT(*) AS hits FROM request_log WHERE scope = ? AND ip_hash = ? AND created_at >= ?"
+    )
+      .bind(scope, ipHash, since)
+      .all<{ hits: number | string }>();
 
-  const hits = Number(results?.[0]?.hits ?? 0);
-  if (hits >= limit) return false;
+    const hits = Number(results?.[0]?.hits ?? 0);
+    if (hits >= limit) return false;
 
-  await env.DB.prepare("INSERT INTO request_log (id, scope, ip_hash) VALUES (?, ?, ?)")
-    .bind(crypto.randomUUID(), scope, ipHash)
-    .run();
+    await env.DB.prepare("INSERT INTO request_log (id, scope, ip_hash) VALUES (?, ?, ?)")
+      .bind(crypto.randomUUID(), scope, ipHash)
+      .run();
 
-  // Cheap housekeeping so the table never grows without bound.
-  if (Math.random() < 0.05) {
-    await env.DB.prepare("DELETE FROM request_log WHERE created_at < datetime('now', '-1 day')").run();
+    // Cheap housekeeping so the table never grows without bound.
+    if (Math.random() < 0.05) {
+      await env.DB.prepare("DELETE FROM request_log WHERE created_at < datetime('now', '-1 day')").run();
+    }
+
+    return true;
+  } catch {
+    // Auto-create request_log if remote D1 is still on an earlier schema, then fail open.
+    try {
+      await env.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS request_log (id text primary key, scope text not null, ip_hash text not null, created_at text not null default (datetime('now')))"
+      ).run();
+    } catch {
+      // Ignore DDL failure so submissions are not blocked by telemetry.
+    }
+    return true;
   }
-
-  return true;
 }
 
 /** A filled honeypot means a bot: the caller should answer with a fake success. */
