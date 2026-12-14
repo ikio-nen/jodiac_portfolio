@@ -28,7 +28,7 @@ export default function Nav() {
   return (
     <header className={`nav ${scrolled ? "is-scrolled" : ""} ${open ? "is-open" : ""}`}>
       <div className="nav__inner">
-        <a className="logo" href="#top" aria-label={`${STUDIO.name} — back to top`}>
+        <a className="logo" href="/" aria-label={`${STUDIO.name} — back to top`}>
           <img src="/brand/jodiac-wordmark.png" alt={STUDIO.name} width={1058} height={350} />
         </a>
 
