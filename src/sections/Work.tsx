@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState, type ComponentType } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import Modal from "../components/Modal";
 import Reveal from "../components/Reveal";
 import {
@@ -9,6 +9,7 @@ import {
   type Project,
 } from "../data/site";
 import { getPublishedProjects } from "../lib/leads";
+import { useLiquidGlassRoot } from "../lib/liquidGlass";
 
 const CurtainSlider = lazy(
   () => import("../annnimate/curtain-slider/curtain-slider") as Promise<{ default: ComponentType<any> }>
@@ -28,19 +29,35 @@ const REEL_IMAGES = [
   "/work/aurum.webp",
 ];
 
-function WorkCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
-  // The card stays still on purpose. The glass bend reads the page behind it, so
-  // a tilting card makes the background slide under the lens. Hover feedback is
-  // colour only: rim, badge and arrow.
+const WORK_CARD_CONFIG = JSON.stringify({ button: true, cornerRadius: 14 });
+const WORK_BTN_CONFIG = JSON.stringify({ button: true, cornerRadius: 40 });
+
+function WorkCard({
+  project,
+  index,
+  onOpen,
+}: {
+  project: Project;
+  index: number;
+  onOpen: (project: Project) => void;
+}) {
   const size = imageSize(project.image);
+  const slotClass =
+    index === 4
+      ? "work-card--span"
+      : index % 2 === 0
+        ? "work-card--left"
+        : "work-card--right";
 
   return (
     <button
       type="button"
-      className={`work-card glass-panel glass-panel--liquid work-card--${project.accent}`}
+      className={`work-card glass-panel glass-panel--liquid work-card--${project.accent} ${slotClass}`}
       onClick={() => onOpen(project)}
       data-cursor="View case"
       aria-label={`Open case study: ${project.title}`}
+      data-lg="card"
+      data-config={WORK_CARD_CONFIG}
     >
       <span className="work-card__media">
         <img
@@ -68,6 +85,7 @@ function WorkCard({ project, onOpen }: { project: Project; onOpen: (project: Pro
 }
 
 export default function Work() {
+  const workRef = useRef<HTMLElement>(null);
   const [projects, setProjects] = useState<Project[]>(PROJECTS);
   const [active, setActive] = useState<Project | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -101,6 +119,8 @@ export default function Work() {
     };
   }, []);
 
+  useLiquidGlassRoot(workRef, "[data-lg]", [expanded, projects.length]);
+
   const curtainSlides = useMemo(
     () =>
       projects.map((project) => ({
@@ -125,58 +145,61 @@ export default function Work() {
   const activeSize = active ? imageSize(active.image) : { width: 1200, height: 750 };
 
   return (
-    <section className="work section" id="work">
-      <div className="shell">
-        <Reveal>
-          <div className="section-top">
-            <p className="mono kicker">✦ Our works</p>
-            <h2 className="display section-title">
-              Innovation in <span className="accent">Motion</span>
-            </h2>
-            <div className="section-top__aside">
-              <p>
-                Real client builds and studio systems — shipped with bold typography, custom motion,
-                and clean engineering.
-              </p>
-              <a className="btn btn--ghost" href="#book" data-cursor="Start">
-                Start a project
-                <span className="btn__arrow" aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </div>
-        </Reveal>
-
-        <Reveal>
-          <div className="work-showcase glass-panel glass-panel--clear glass-panel--liquid" data-cursor="Drag">
-            <Suspense fallback={<div className="work-showcase__fallback" aria-busy="true" />}>
-              <CurtainSlider images={curtainSlides} duration={1.05} columns={12} drag />
-            </Suspense>
-          </div>
-        </Reveal>
-
-        <div className="work-grid">
-          {visibleProjects.map((project, index) => (
-            <Reveal key={project.id} delay={index * 70} className="work-grid__cell">
-              <WorkCard project={project} onOpen={setActive} />
-            </Reveal>
-          ))}
+    <>
+      <section className="work section" id="work" ref={workRef}>
+        <div className="section-backdrop" aria-hidden="true">
+          <img className="section-backdrop__img" src="/bg/story-water.webp" alt="" loading="lazy" />
+          <div className="section-backdrop__scrim section-backdrop__scrim--work" />
         </div>
 
+        <Reveal className="work__head-left">
+          <p className="mono kicker">✦ Our works</p>
+          <h2 className="display section-title">
+            Innovation in <span className="accent">Motion</span>
+          </h2>
+        </Reveal>
+
+        <Reveal className="work__head-aside">
+          <p>
+            Real client builds and studio systems — shipped with bold typography, custom motion,
+            and clean engineering.
+          </p>
+        </Reveal>
+
+        <a
+          className="btn btn--ghost work__start-btn"
+          href="#book"
+          data-cursor="Start"
+          data-lg="button"
+          data-config={WORK_BTN_CONFIG}
+        >
+          Start a project
+          <span className="btn__arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <Reveal className="work-showcase glass-panel glass-panel--clear glass-panel--liquid" data-cursor="Drag">
+          <Suspense fallback={<div className="work-showcase__fallback" aria-busy="true" />}>
+            <CurtainSlider images={curtainSlides} duration={1.05} columns={12} drag />
+          </Suspense>
+        </Reveal>
+
+        {visibleProjects.map((project, index) => (
+          <WorkCard key={project.id} project={project} index={index} onOpen={setActive} />
+        ))}
+
         {hasMore ? (
-          <div className="work-more">
-            <button
-              type="button"
-              className="work-more__btn"
-              onClick={() => setExpanded((value) => !value)}
-              aria-expanded={expanded}
-              data-cursor={expanded ? "Collapse" : "More"}
-            >
-              <span className="work-more__pill">{expanded ? "Show Less" : "Load More"}</span>
-              <span className="btn btn--circle" aria-hidden="true">
-                {expanded ? "↑" : "↗"}
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            className="work-more__btn work-more__pill"
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            data-cursor={expanded ? "Collapse" : "More"}
+            data-lg="pill"
+            data-config={WORK_BTN_CONFIG}
+          >
+            <span>{expanded ? "Show Less" : "Load More"}</span>
+            <span aria-hidden="true">{expanded ? "↑" : "↗"}</span>
+          </button>
         ) : null}
 
         <Reveal className="work-reel">
@@ -184,8 +207,6 @@ export default function Work() {
             <span className="mono kicker">✦ Visual archive</span>
             <span className="work-reel__hint mono">Drag or scroll to browse</span>
           </div>
-          {/* The frame is a surface, not a lens: the controls inside stay the only
-              liquid glass here, so two glass layers never stack. */}
           <div className="work-reel__frame glass-panel glass-panel--clear glass-panel--liquid">
             <Suspense fallback={<div className="work-reel__fallback" aria-busy="true" />}>
               <ScaleSlider images={REEL_IMAGES} direction="rtl" autoplay={0.0014} radius={8} />
@@ -193,17 +214,22 @@ export default function Work() {
           </div>
         </Reveal>
 
-        <Reveal className="work-foot">
-          <p className="work-foot__text">
-            <span className="display">More in the archive</span>
-            <span>Posters, packaging and product work we can walk you through on a call.</span>
-          </p>
-          <a className="btn btn--ghost" href="#book" data-cursor="Talk">
-            Request the full deck
-            <span className="btn__arrow" aria-hidden="true">↗</span>
-          </a>
+        <Reveal className="work-foot__text">
+          <span className="display">More in the archive</span>
+          <span>Posters, packaging and product work we can walk you through on a call.</span>
         </Reveal>
-      </div>
+
+        <a
+          className="btn btn--ghost work__deck-btn"
+          href="#book"
+          data-cursor="Talk"
+          data-lg="button"
+          data-config={WORK_BTN_CONFIG}
+        >
+          Request the full deck
+          <span className="btn__arrow" aria-hidden="true">↗</span>
+        </a>
+      </section>
 
       <Modal open={active !== null} onClose={() => setActive(null)} label={active?.title ?? "Case study"} wide>
         {active ? (
@@ -311,6 +337,6 @@ export default function Work() {
           </article>
         ) : null}
       </Modal>
-    </section>
+    </>
   );
 }

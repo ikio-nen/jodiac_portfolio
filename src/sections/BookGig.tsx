@@ -1,14 +1,16 @@
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useRef, useState, type CSSProperties, type FormEvent } from "react";
 import Reveal from "../components/Reveal";
 import { BUDGET, PROJECT_TYPES, STUDIO } from "../data/site";
 import { submitLead } from "../lib/leads";
-import { useGlassPhysics } from "../lib/useGlassPhysics";
+import { useLiquidGlassRoot } from "../lib/liquidGlass";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const BOOK_FORM_CONFIG = JSON.stringify({ cornerRadius: 20 });
 
 export default function BookGig() {
+  const bookRef = useRef<HTMLElement>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [projectType, setProjectType] = useState(PROJECT_TYPES[0]);
@@ -17,7 +19,8 @@ export default function BookGig() {
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [trap, setTrap] = useState("");
-  const formGlass = useGlassPhysics<HTMLFormElement>({ tilt: false });
+
+  useLiquidGlassRoot(bookRef, "[data-lg]", [status === "sent"]);
 
   const budgetPercent = ((budget - BUDGET.min) / (BUDGET.max - BUDGET.min)) * 100;
 
@@ -64,55 +67,63 @@ export default function BookGig() {
   };
 
   return (
-    <section className="book section" id="book">
-      <div className="shell">
-        <div className="book__grid">
-          <Reveal className="book__intro">
-            <p className="mono kicker">✦ Book a gig</p>
-            <h2 className="display section-title">
-              <span className="accent">Ideas to life</span>
-              <br />
-              book a gig today!
-            </h2>
-            <p className="book__headline display">Share your ideas!</p>
-            <p className="book__copy">
-              Book a gig now and bring your project to life. Fill out the form and our team will
-              reach out within 2–3 business days with all the details.
-            </p>
+    <section className="book section" id="book" ref={bookRef}>
+      <div className="section-backdrop" aria-hidden="true">
+        <img className="section-backdrop__img book__backdrop-img" src="/bg/story-water.webp" alt="" loading="lazy" />
+        <div className="section-backdrop__scrim section-backdrop__scrim--book" />
+      </div>
 
-            <ul className="book__reassure">
-              <li>
-                <span className="mono">01</span> No obligation, no hard sell
-              </li>
-              <li>
-                <span className="mono">02</span> Fixed scope, fixed price
-              </li>
-              <li>
-                <span className="mono">03</span> Reply within 2–3 business days
-              </li>
-            </ul>
+      <Reveal className="book__intro">
+        <p className="mono kicker">✦ Book a gig</p>
+        <h2 className="display section-title">
+          <span className="accent">Ideas to life</span>
+          <br />
+          book a gig today!
+        </h2>
+        <p className="book__headline display">Share your ideas!</p>
+        <p className="book__copy">
+          Book a gig now and bring your project to life. Fill out the form and our team will
+          reach out within 2–3 business days with all the details.
+        </p>
 
-            <div className="book__direct">
-              <span className="mono">Prefer email?</span>
-              <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a>
-            </div>
-          </Reveal>
+        <ul className="book__reassure">
+          <li>
+            <span className="mono">01</span> No obligation, no hard sell
+          </li>
+          <li>
+            <span className="mono">02</span> Fixed scope, fixed price
+          </li>
+          <li>
+            <span className="mono">03</span> Reply within 2–3 business days
+          </li>
+        </ul>
 
-          <Reveal delay={80} className="book__form-wrap">
-            {status === "sent" ? (
-              <div className="book__success" role="status">
-                <span className="book__success-mark" aria-hidden="true">✦</span>
-                <h3 className="display">Enquiry received</h3>
-                <p>
-                  Thanks for reaching out. We&rsquo;ll come back to you within 2–3 business days
-                  with next steps and a rough estimate.
-                </p>
-                <button type="button" className="btn btn--ghost" onClick={() => setStatus("idle")}>
-                  Send another enquiry
-                </button>
-              </div>
-            ) : (
-              <form ref={formGlass.ref} className="book__form glass-panel" onSubmit={onSubmit} noValidate {...formGlass.handlers}>
+        <div className="book__direct">
+          <span className="mono">Prefer email?</span>
+          <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a>
+        </div>
+      </Reveal>
+
+      {status === "sent" ? (
+        <div className="book__success glass-panel" role="status" data-lg="panel" data-config={BOOK_FORM_CONFIG}>
+          <span className="book__success-mark" aria-hidden="true">✦</span>
+          <h3 className="display">Enquiry received</h3>
+          <p>
+            Thanks for reaching out. We&rsquo;ll come back to you within 2–3 business days
+            with next steps and a rough estimate.
+          </p>
+          <button type="button" className="btn btn--ghost" onClick={() => setStatus("idle")}>
+            Send another enquiry
+          </button>
+        </div>
+      ) : (
+        <form
+          className="book__form glass-panel"
+          onSubmit={onSubmit}
+          noValidate
+          data-lg="panel"
+          data-config={BOOK_FORM_CONFIG}
+        >
                 {/* Honeypot: hidden from people and assistive tech, filled only by bots. */}
                 <div className="hp-field" aria-hidden="true">
                   <label htmlFor="field-company">Company</label>
@@ -236,14 +247,11 @@ export default function BookGig() {
                   </a>
                 </div>
 
-                <p className="book__note">
-                  Enquiries save to Cloudflare D1 in production (and local browser demo storage in dev).
-                </p>
-              </form>
-            )}
-          </Reveal>
-        </div>
-      </div>
+          <p className="book__note">
+            Enquiries save to Cloudflare D1 in production (and local browser demo storage in dev).
+          </p>
+        </form>
+      )}
     </section>
   );
 }

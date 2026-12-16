@@ -1,16 +1,31 @@
+import { useRef } from "react";
 import Decor from "../components/Decor";
-import Magnetic from "../components/Magnetic";
 import { STUDIO } from "../data/site";
+import { useLiquidGlassRoot } from "../lib/liquidGlass";
+
+const HERO_BTN_CONFIG = JSON.stringify({ button: true, cornerRadius: 40 });
 
 export default function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+  useLiquidGlassRoot(heroRef, "[data-lg]");
+
   return (
-    <section className="hero" id="top">
-      <div className="hero__art" aria-hidden="true">
-        <img src="/brand/hero-art.webp" alt="" width={1344} height={756} fetchPriority="high" />
+    <section className="hero" id="top" ref={heroRef}>
+      <div className="section-backdrop hero__art" aria-hidden="true">
+        <img
+          className="section-backdrop__img hero__art-img"
+          src="/brand/hero-art.webp"
+          alt=""
+          width={1344}
+          height={756}
+          fetchPriority="high"
+        />
+        <div className="section-backdrop__scrim section-backdrop__scrim--hero" />
       </div>
       <Decor variant="constellations" />
       <Decor variant="compass" />
-      <div className="shell">
+
+      <div className="shell hero__shell">
         <div className="hero__meta">
           <span className="mono">✦ Independent design &amp; web studio</span>
           <span className="mono">Kolkata, IN · Est. {STUDIO.founded}</span>
@@ -27,17 +42,19 @@ export default function Hero() {
             aesthetics with functionality. We design brands and websites that make ambitious teams
             look like the category leader.
           </p>
-
-          <div className="hero__actions">
-            <Magnetic>
-              <a className="btn btn--yellow" href="#book" data-cursor="Book a gig">
-                Book a Gig
-                <span className="btn__arrow" aria-hidden="true">↗</span>
-              </a>
-            </Magnetic>
-          </div>
         </div>
       </div>
+
+      <a
+        className="btn btn--yellow hero__cta"
+        href="#book"
+        data-cursor="Book a gig"
+        data-lg="button"
+        data-config={HERO_BTN_CONFIG}
+      >
+        Book a Gig
+        <span className="btn__arrow" aria-hidden="true">↗</span>
+      </a>
 
       <div className="hero__ticker" aria-hidden="true">
         <div className="hero__ticker-track">
